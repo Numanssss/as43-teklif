@@ -1614,6 +1614,307 @@ def generate_revizyon_pdf(data, rows):
         return out.encode('latin1')
     return bytes(out)
 
+def num_to_words_tr(num):
+    num = int(num)
+    if num == 0:
+        return "SIFIR"
+    
+    birler = ["", "BIR", "IKI", "UC", "DORT", "BES", "ALTI", "YEDI", "SEKIZ", "DOKUZ"]
+    onlar = ["", "ON", "YIRMI", "OTUZ", "KIRK", "ELLI", "ALTMIŞ", "YETMIŞ", "SEKSEN", "DOKSAN"]
+    binler = ["", "BIN", "MILYON", "MILYAR", "TRILYON"]
+    
+    def convert_group(n):
+        s = ""
+        yuzler_digit = n // 100
+        onlar_digit = (n % 100) // 10
+        birler_digit = n % 10
+        
+        if yuzler_digit > 0:
+            if yuzler_digit == 1:
+                s += "YUZ "
+            else:
+                s += birler[yuzler_digit] + " YUZ "
+        if onlar_digit > 0:
+            s += onlar[onlar_digit] + " "
+        if birler_digit > 0:
+            s += birler[birler_digit] + " "
+        return s.strip()
+    
+    num_str = str(num)
+    groups = []
+    while num_str:
+        groups.append(int(num_str[-3:]))
+        num_str = num_str[:-3]
+    
+    words = []
+    for idx, val in enumerate(groups):
+        if val == 0:
+            continue
+        group_words = convert_group(val)
+        if idx == 1 and val == 1:
+            words.append("BIN")
+        else:
+            suffix = binler[idx]
+            if suffix:
+                words.append(group_words + " " + suffix)
+            else:
+                words.append(group_words)
+                
+    return " ".join(reversed(words)).strip() + " TURK LIRASI"
+
+def generate_komple_satis_pdf(data, rows):
+    from fpdf import FPDF
+    
+    class PDF(FPDF):
+        def header(self):
+            pass
+        def footer(self):
+            pass
+
+    def clean(t):
+        if not t: return ""
+        t = str(t)
+        replacements = {
+            'ı': 'i', 'İ': 'I', 'ş': 's', 'Ş': 'S',
+            'ğ': 'g', 'Ğ': 'G', 'ü': 'u', 'Ü': 'U',
+            'ö': 'o', 'Ö': 'O', 'ç': 'c', 'Ç': 'C',
+            '€': 'EUR', '’': "'", '‘': "'", '”': '"', '“': '"'
+        }
+        for k, v in replacements.items():
+            t = t.replace(k, v)
+        return t
+
+    pdf = PDF()
+    pdf.alias_nb_pages()
+    pdf.add_page()
+    pdf.set_margins(12, 12, 12)
+    pdf.set_auto_page_break(False)
+    
+    # Header company name
+    pdf.set_font("Helvetica", "B", 10)
+    pdf.set_xy(12, 10)
+    pdf.cell(0, 5, "AS 43 ULUCA KARDESLER ASANSOR IML MONJ INS SAN TIC PAZ LTD STI", ln=True, align="L")
+    pdf.line(12, 16, 198, 16)
+    
+    # Metadata Block
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_xy(12, 19)
+    pdf.cell(30, 4, "BINA ADRESI:")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.cell(70, 4, clean(data.get("bina_adresi", "")))
+    
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.cell(30, 4, "TEKLIF / PROJE NO:")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.cell(0, 4, clean(data.get("teklif_no", "")), ln=True)
+    
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_x(12)
+    pdf.cell(30, 4, "TEKLIF TARIHI:")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.cell(70, 4, clean(data.get("teklif_tarihi", "")))
+    
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.cell(30, 4, "HAZIRLAYAN:")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.cell(0, 4, clean(data.get("hazirlayan", "")), ln=True)
+    
+    pdf.ln(4)
+    
+    # Table headers
+    y_tbl = pdf.get_y()
+    pdf.set_font("Helvetica", "B", 7)
+    pdf.set_fill_color(240, 240, 240)
+    pdf.set_xy(12, y_tbl)
+    pdf.cell(20, 8, "ASANSOR NO", 1, 0, "C", fill=True)
+    pdf.cell(22, 8, "KAPASITE (KG)", 1, 0, "C", fill=True)
+    pdf.cell(16, 8, "HIZ (M/S)", 1, 0, "C", fill=True)
+    pdf.cell(14, 8, "DURAK", 1, 0, "C", fill=True)
+    pdf.cell(62, 8, "ACIKLAMALAR", 1, 0, "L", fill=True)
+    pdf.cell(10, 8, "ADET", 1, 0, "C", fill=True)
+    pdf.cell(20, 8, "BIRIM FIYAT", 1, 0, "R", fill=True)
+    pdf.cell(22, 8, "TOPLAM (TL)", 1, 1, "R", fill=True)
+    
+    pdf.set_font("Helvetica", "", 7)
+    total_tl = 0.0
+    for row in rows:
+        y_r = pdf.get_y()
+        pdf.set_xy(12, y_r)
+        pdf.cell(20, 10, clean(data.get("teklif_no", "")), 1, 0, "C")
+        
+        cap_val = clean(data.get("kapasite", "800")) + " KG"
+        pdf.cell(22, 10, cap_val, 1, 0, "C")
+        pdf.cell(16, 10, clean(data.get("hiz", "1")), 1, 0, "C")
+        pdf.cell(14, 10, clean(data.get("durak", "2")), 1, 0, "C")
+        
+        # Multiline description cell
+        pdf.set_font("Helvetica", "", 6.2)
+        x_desc = pdf.get_x()
+        desc_txt = clean(row.get("Aciklama", ""))
+        pdf.multi_cell(62, 3.2, desc_txt, 1, "L")
+        # reset position
+        pdf.set_xy(x_desc + 62, y_r)
+        pdf.set_font("Helvetica", "", 7)
+        
+        pdf.cell(10, 10, f"{row.get('Adet', 1):.0f}", 1, 0, "C")
+        
+        b_fiyat = float(row.get("Birim_Fiyat", 0))
+        pdf.cell(20, 10, f"{b_fiyat:,.2f}", 1, 0, "R")
+        
+        l_tot = b_fiyat * float(row.get('Adet', 1))
+        total_tl += l_tot
+        pdf.cell(22, 10, f"{l_tot:,.2f}", 1, 1, "R")
+        
+    # Total row
+    pdf.set_x(12)
+    pdf.set_font("Helvetica", "B", 7)
+    pdf.cell(164, 5, "TOPLAM", 1, 0, "C")
+    pdf.cell(22, 5, f"{total_tl:,.2f} TL", 1, 1, "R")
+    
+    pdf.ln(3)
+    
+    # Price in words (UPPERCASE bold underlined)
+    pdf.set_font("Helvetica", "BU", 8.5)
+    pdf.set_x(12)
+    words_val = num_to_words_tr(total_tl) + " KDV HARIC."
+    pdf.cell(0, 5, clean(words_val), ln=True, align="C")
+    
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_x(12)
+    pdf.cell(0, 5, "Yukarida ki fiyatimiza MALZEME, MONTAJ ve NAKLIYE dahil, KDV HARIC TIR.", ln=True, align="C")
+    
+    pdf.ln(3)
+    
+    # Specs & payment terms
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_x(12)
+    pdf.cell(40, 4.5, "ODEME SEKLI:")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.cell(0, 4.5, clean(data.get("odeme_sekli", "")), ln=True)
+    
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_x(12)
+    pdf.cell(40, 4.5, "TESLIM VE MONTAJ SURESI:")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.cell(0, 4.5, clean(data.get("teslim_suresi", "2 Ay")), ln=True)
+    
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_x(12)
+    pdf.cell(40, 4.5, "OPSIYON:")
+    pdf.set_font("Helvetica", "", 8)
+    pdf.cell(0, 4.5, clean(data.get("opsiyon", "10 Gun")), ln=True)
+    
+    # Genel Şartlar
+    pdf.set_font("Helvetica", "B", 7.5)
+    pdf.set_x(12)
+    pdf.cell(0, 4, "GENEL SARTLAR:", ln=True)
+    pdf.set_font("Helvetica", "", 7)
+    pdf.set_x(12)
+    pdf.multi_cell(186, 3.5, clean(
+        "Teklif ve diger dokumanlarin telif hakki YUKLENICI'ye aittir. Ucuncu sahislara verilemez. "
+        "Teklif verildigi tarihte yururlukte olan T.S.E standartlari ve bu hususta yasalara uygun olarak hazirlanmistir."
+    ))
+    
+    pdf.ln(2)
+    
+    # Technical ray info
+    pdf.set_font("Helvetica", "B", 7.5)
+    pdf.set_x(12)
+    pdf.cell(0, 4.5, f"Durak Sayisi: {clean(data.get('durak_sayisi', ''))} | Kabin Modeli: {clean(data.get('kabin_modeli', ''))}", ln=True)
+    pdf.set_x(12)
+    pdf.cell(0, 4.5, f"Raylar: {clean(data.get('raylar', ''))}", ln=True)
+    
+    # Signatures
+    pdf.ln(5)
+    y_sig = pdf.get_y()
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_xy(20, y_sig)
+    pdf.cell(75, 4, "AS43 GRUP LAZER & METAL", align="C")
+    pdf.set_xy(110, y_sig)
+    pdf.cell(75, 4, clean(data.get("firma", "ALICI")), align="C")
+    
+    pdf.set_font("Helvetica", "", 7)
+    pdf.set_xy(20, y_sig + 4)
+    pdf.cell(75, 3.5, "(Yuklenici Yetkili Imza)", align="C")
+    pdf.set_xy(110, y_sig + 4)
+    pdf.cell(75, 3.5, "(Alici Yetkili Imza)", align="C")
+    
+    # Page 2: Safety, Warranty, and Safety Systems
+    pdf.add_page()
+    pdf.set_margins(15, 15, 15)
+    pdf.set_xy(15, 15)
+    
+    # Title Page 2
+    pdf.set_font("Helvetica", "B", 10)
+    pdf.cell(180, 5, "AS 43 ULUCA KARDESLER ASANSOR IML MONJ INS SAN TIC PAZ LTD STI", ln=True, align="L")
+    pdf.line(15, 21, 195, 21)
+    pdf.ln(4)
+    
+    # Section 1: EMNIYET ILE ILGILI HUSUSLAR
+    pdf.set_font("Helvetica", "BU", 8.5)
+    pdf.cell(0, 5, "EMNIYET ILE ILGILI HUSUSLAR :", ln=True)
+    pdf.set_font("Helvetica", "", 8)
+    pdf.multi_cell(180, 4, clean(
+        "ISVEREN , is ve isci guvenligi ile ilgili butun gorevleri yapmalidir. Calisma Bakanligi'nin is "
+        "guvenligi talimatlari geregi YUKLENICI'nin almak zorunda oldugu bilumum tedbirlerin, "
+        "YUKLENICI personelinin santiyede bulunmadigi donemde korunmasini saglamalidir."
+    ))
+    pdf.ln(3)
+    
+    # Section 2: BAKIM VE GARANTI SÜRESİ
+    pdf.set_font("Helvetica", "BU", 8.5)
+    pdf.cell(0, 5, "BAKIM VE GARANTI SURESI :", ln=True)
+    pdf.set_font("Helvetica", "", 7.5)
+    pdf.multi_cell(180, 3.8, clean(
+        "YUKLENICI teslim ettigi butun malzemenin ve techizatin yuksek bir kalitede oldugunu ve "
+        "sozlesme sartlarina tam uygun oldugunu garanti eder. Tum asansorler malzeme, iscilik ve montaj "
+        "hatalarina karsi gecici kabulden itibaren 36 (Otuz alti) ay sureyle garanti kapsamindadir. Garanti "
+        "kapsami ve suresi, bedeli mukabili bakim antlasmasi yapilmasiyla gecerli olacaktir. Gecici kabulü "
+        "yapilarak ekipmanlar kapatilir. ISVEREN'in istegi uzerine daha calismaya acilir ve bakim sozlesmesi yapilir. "
+        "Bu bekleme suresi 3 ayi gecemez. Montaji biten tesislerin, teslim tarihine kadar korunmasi ISVERENE aittir. "
+        "Yanlis veya kotu kullanimlar, rutubet, yangin, hirsizlik, tahrip, kirlilik, yetersiz havalandirma, "
+        "+/-%5'i asan gerilim farklari, binanin oturmasi veya dis etkenlerden meydana gelecek zararlar garanti disidir.\n"
+        "Sanayi ve Ticaret Bakanliginin ASANSORLER 2014/33/AB ASANSOR YONETMELIGI STANDARDINA UYGUN OLARAK IMAL EDILECEKTIR."
+    ))
+    pdf.ln(3)
+    
+    # Section 3: EMNİYET SİSTEMLERİ
+    pdf.set_font("Helvetica", "BU", 8.5)
+    pdf.cell(0, 5, "EMNIYET SISTEMLERI :", ln=True)
+    pdf.set_font("Helvetica", "", 8)
+    
+    safety_items = [
+        "Mekanik Parasut Sistemi: Normal hiz uzerine cikildiginda kabini raylara sabitleyerek durdurur.",
+        "Parasut Kontagi: Parasut calistiginda sistem gerilimini keser.",
+        "Sinir Emniyet Salterleri: Asansor en alt veya en ust kati gecmesi halinde gerilimi keser.",
+        "Kapi Kapama Kilitleri: Kapilar kapanmadan asansorun harekete gecmesini engeller.",
+        "Mekanik Emniyet Kilitleri: Kapilarin ancak kabin acma bolgesine geldiginde acilmasini saglar.",
+        "Isik Perdesi: Otomatik kapi kapanirken arada kalan sahis veya cisimleri sezerek kapiyi acar."
+    ]
+    for sit in safety_items:
+        pdf.set_x(15)
+        pdf.multi_cell(180, 4, clean("- " + sit))
+        
+    # Bottom page 2 signatures
+    pdf.ln(6)
+    y_sig2 = pdf.get_y()
+    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_xy(20, y_sig2)
+    pdf.cell(75, 4, "AS43 GRUP LAZER & METAL", align="C")
+    pdf.set_xy(110, y_sig2)
+    pdf.cell(75, 4, clean(data.get("firma", "ALICI")), align="C")
+    
+    pdf.set_font("Helvetica", "", 7)
+    pdf.set_xy(20, y_sig2 + 4)
+    pdf.cell(75, 3.5, "(Yuklenici Yetkili Imza)", align="C")
+    pdf.set_xy(110, y_sig2 + 4)
+    pdf.cell(75, 3.5, "(Alici Yetkili Imza)", align="C")
+    
+    out = pdf.output(dest='S')
+    if isinstance(out, str):
+        return out.encode('latin1')
+    return bytes(out)
+
 DEFAULT_HEADERS_ASANSOR = ["Asansör_ID", "Konum", "Durum (Etiket)", "Son_Bakım_Notları", "Bekleyen_Eksikler", "Adres"]
 
 def init_databases():
@@ -2509,62 +2810,120 @@ elif secilen_modul == "💼 Asansör Satış & Revizyon":
         col_s1, col_s2 = st.columns(2)
         with col_s1:
             firma_sat = st.text_input("Firma / Müşteri Adı:", value="AS 43 ASANSÖR", key="firma_sat")
-            teklif_no_sat = st.text_input("Teklif Referans No:", value=f"AS43-{datetime.datetime.now().year}-{len(df_teklifler)+1:04d}", key="teklif_no_sat")
-            asansör_tipi = st.selectbox("Asansör Tipi:", ["Makine Dairesiz (MRL)", "Hidrolik", "Elektrikli Sürücülü"], index=0)
-            durak_sat = st.text_input("Durak Adedi:", value="5", key="durak_sat")
-            kapasite_sat = st.text_input("Kapasite (kg):", value="630", key="kapasite_sat")
+            bina_adresi_sat = st.text_input("Bina Adresi:", value="AFYON/MERKEZ", key="bina_adresi_sat")
+            
+            current_year_short = str(datetime.datetime.now().year)[2:]
+            default_proj_no = f"AS43.26.{len(df_teklifler)+1:02d}"
+            teklif_no_sat = st.text_input("Teklif / Proje No:", value=default_proj_no, key="teklif_no_sat")
+            
+            teklif_tarihi_sat = st.text_input("Teklif Tarihi:", value=datetime.date.today().strftime('%d.%m.%Y'), key="tarih_sat")
+            asansör_tipi = st.selectbox("Asansör Tipi:", ["Makine Dairesiz (MRL) Komple Paket Asansör", "Hidrolik Komple Paket Asansör", "Elektrikli Dişlili Komple Paket Asansör"], index=0)
             
         with col_s2:
             hazirlayan_sat = st.text_input("Hazırlayan Yetkili:", value=st.session_state.get("username", "Ünal Uluca").upper(), key="haz_sat")
-            aktif_fiyat_sat = st.number_input("Paket Satış Fiyatı (EUR):", min_value=100.0, value=12500.0, step=500.0)
-            odeme_sekli_sat = st.text_input("Ödeme Koşulları:", value="%40 Sözleşmede, %40 Malzeme Tesliminde, %20 Geçici Kabulde", key="od_sat")
-            kdv_orani_sat = st.number_input("KDV Oranı (%):", min_value=0, max_value=100, value=20, key="kdv_sat")
+            kapasite_sat = st.text_input("Kapasite (kg / Kişi):", value="800 KG / 10 KİŞİ", key="kapasite_sat")
+            hiz_sat = st.text_input("Hız (m/s):", value="1", key="hiz_sat")
+            durak_sat = st.text_input("Durak Adedi:", value="2", key="durak_sat")
+            adet_sat = st.number_input("Asansör Adedi:", min_value=1, value=2, step=1)
             
         st.markdown("---")
-        st.subheader("⚙️ Kabin ve Teknik Detay Özellikleri")
+        st.subheader("⚙️ Fiyatlandırma, Teknik Detay & Sözleşme Şartları")
         
         col_s3, col_s4 = st.columns(2)
         with col_s3:
-            kabin_modeli_sat = st.text_input("Kabin Modeli:", value="ONY 2232", key="cab_sat")
-            doseme_sat = st.text_input("Döşeme Malzemesi:", value="Granit / Antibakteriyel", key="dos_sat")
-            tavan_sat = st.text_input("Tavan Modeli:", value="T-189", key="tav_sat")
+            col_c1_sat, col_c2_sat = st.columns([1, 2])
+            with col_c1_sat:
+                base_currency_sat = st.selectbox("Giriş Para Birimi:", ["EUR", "TL"], index=1, key="base_cur_sat")
+            with col_c2_sat:
+                st.write(f"Aktif Euro Kuru: **{active_rate:.2f} TRY**")
+                
+            birim_fiyat_input = st.number_input(f"Birim Satış Fiyatı ({base_currency_sat} - KDV Hariç):", min_value=0.0, value=725000.0, step=5000.0)
+            
+            if base_currency_sat == "TL":
+                birim_fiyat_tl = birim_fiyat_input
+                birim_fiyat_eur = birim_fiyat_tl / active_rate
+            else:
+                birim_fiyat_eur = birim_fiyat_input
+                birim_fiyat_tl = birim_fiyat_eur * active_rate
+                
+            toplam_fiyat_tl = birim_fiyat_tl * adet_sat
+            toplam_fiyat_eur = birim_fiyat_eur * adet_sat
+            
+            kdv_orani_sat = st.number_input("KDV Oranı (%):", min_value=0, max_value=100, value=20, key="kdv_sat")
+            kdv_tutar_tl = toplam_fiyat_tl * (kdv_orani_sat / 100.0)
+            kdv_tutar_eur = toplam_fiyat_eur * (kdv_orani_sat / 100.0)
+            
+            genel_toplam_tl = toplam_fiyat_tl + kdv_tutar_tl
+            genel_toplam_eur = toplam_fiyat_eur + kdv_tutar_eur
+            
+            odeme_sekli_sat = st.text_input("Ödeme Koşulları / Şekli:", value="1.740.000 BANKA TEMİNAT MEKTUBU İLE BİRLİKTE SÖZLEŞMEDE PEŞİN ÖDEME", key="od_sat")
+            teslim_suresi_sat = st.text_input("Teslim ve Montaj Süresi:", value="Siparişin verilmesini müteakip 2 aydır.", key="teslim_sat")
+            opsiyon_sat = st.text_input("Teklif Opsiyonu:", value="10 (on) gün geçerlidir.", key="op_sat")
             
         with col_s4:
-            kuyu_tipi_sat = st.text_input("Kuyu Tipi:", value="Betonarme Kuyu", key="kuy_sat")
-            kapi_kaplama_sat = st.text_input("Kapı Giriş Kaplaması:", value="304 Satine Paslanmaz", key="kap_sat")
-            not_sat = st.text_area("Genel Notlar ve Sözleşme Şartları:", value="EK-1'de belirtilen bina tadilatları ve hazırlıkları işverene aittir.", key="not_sat")
+            kabin_modeli_sat = st.text_input("Durak Sayısı & Kabin Modeli:", value="2 DURAK PASLANMAZ KABİN", key="cab_sat")
+            raylar_sat = st.text_input("Ray Özellikleri:", value="90X75X16FREZE EDİLMİŞ (B) 70X65X9 (B) ÇELİKRAY", key="ray_sat")
+            aciklama_detay = st.text_area("Teklif Satır Açıklaması:", value=f"{adet_sat} ADET MRL (DİŞLİSİZ) KOMPLE PAKET ASANSÖR. 100X100X5 KUTU PROFİL VE SAC İLE KUYU BÖLÜNMESİ, KUYU DİBİ MERDİVENİ, KAPI ALT VE ÜSTÜ 40X60X3 PROFİL İLE SAĞLAMLAŞTIRMA, AVAN PROJE ÇİZİMİ KOMPLE ASANSÖR FİYATINA DAHİLDİR.", key="acik_sat")
             
+        # Display sales total breakdown
+        st.markdown(f"""
+        <div style='background: #1e293b; border-left: 8px solid #22c55e; border-radius: 12px; padding: 1.5rem; color: #f8fafc; margin: 15px 0;'>
+            <h3 style='margin-top:0; color:#22c55e;'>💰 Paket Satış Toplamları</h3>
+            <table style='width: 100%; border-collapse: collapse;'>
+                <tr style='border-bottom: 1px solid #334155;'>
+                    <td style='padding: 8px 0;'><b>Birim Satış Fiyatı (KDV Hariç):</b></td>
+                    <td style='text-align: right;'><b>{birim_fiyat_tl:,.2f} TL</b></td>
+                    <td style='text-align: right; color: #94a3b8;'><i>({birim_fiyat_eur:,.2f} EUR)</i></td>
+                </tr>
+                <tr style='border-bottom: 1px solid #334155;'>
+                    <td style='padding: 8px 0;'><b>Toplam Satış Fiyatı (KDV Hariç):</b></td>
+                    <td style='text-align: right;'><b>{toplam_fiyat_tl:,.2f} TL</b></td>
+                    <td style='text-align: right; color: #94a3b8;'><i>({toplam_fiyat_eur:,.2f} EUR)</i></td>
+                </tr>
+                <tr style='border-bottom: 1px solid #334155;'>
+                    <td style='padding: 8px 0;'><b>KDV (%{kdv_orani_sat}):</b></td>
+                    <td style='text-align: right;'>{kdv_tutar_tl:,.2f} TL</td>
+                    <td style='text-align: right; color: #94a3b8;'><i>({kdv_tutar_eur:,.2f} EUR)</i></td>
+                </tr>
+                <tr style='background: #334155; font-size: 1.1rem;'>
+                    <td style='padding: 10px; border-radius: 6px 0 0 6px;'><b>GENEL TOPLAM:</b></td>
+                    <td style='text-align: right; padding: 10px;'><b>{genel_total_tl:=genel_toplam_tl:,.2f} TL</b></td>
+                    <td style='text-align: right; padding: 10px; color: #22c55e; border-radius: 0 6px 6px 0;'><b>{genel_total_eur:=genel_toplam_eur:,.2f} EUR</b></td>
+                </tr>
+            </table>
+            <div style='margin-top: 10px; padding: 10px; background: #0f172a; border-radius: 6px;'>
+                <b>Tutar Yazıyla (BÜYÜK HARFLE):</b><br>
+                <span style='color: #F59E0B; font-weight: bold;'>{num_to_words_tr(toplam_fiyat_tl).upper()} KDV HARİÇ.</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        
         if st.button("💾 Komple Satış Teklifi (PDF) Oluştur", use_container_width=True):
-            kdv_tutar = aktif_fiyat_sat * (kdv_orani_sat / 100.0)
-            genel_top = aktif_fiyat_sat + kdv_tutar
-            
-            pdf_data_tech = {
+            pdf_data_sat = {
+                "bina_adresi": bina_adresi_sat,
+                "teklif_no": teklif_no_sat,
+                "teklif_tarihi": teklif_tarihi_sat,
+                "hazirlayan": hazirlayan_sat,
                 "kapasite": kapasite_sat,
-                "hiz": "1.0 m/s",
+                "hiz": hiz_sat,
                 "durak": durak_sat,
-                "giris_sayisi": "TEK GİRİŞ",
-                "aski_tipi": "1:1 Askı",
-                "kuyu_tipi": kuyu_tipi_sat,
-                "ana_ray": "90x90x9",
-                "ana_ray_arasi": "1500 mm",
+                "odeme_sekli": odeme_sekli_sat,
+                "teslim_suresi": teslim_suresi_sat,
+                "opsiyon": opsiyon_sat,
                 "kabin_modeli": kabin_modeli_sat,
-                "kabin_kaplama": "304 Satine Paslanmaz",
-                "doseme_tipi": doseme_sat,
-                "aksesuar_kaplama": "304 Satine Paslanmaz",
-                "kapi_giris_kaplama": kapi_kaplama_sat,
-                "tavan_modeli": tavan_sat,
-                "taban_modeli": doseme_sat,
-                "ayna_detay": "Tam Boy Ayna",
-                "not": not_sat
+                "raylar": raylar_sat,
+                "firma": firma_sat,
+                "durak_sayisi": kabin_modeli_sat
             }
             
+            rows_list_sat = [{
+                "Aciklama": aciklama_detay,
+                "Adet": adet_sat,
+                "Birim_Fiyat": birim_fiyat_tl
+            }]
+            
             try:
-                pdf_bytes_sat = generate_pdf(
-                    teklif_no_sat, hazirlayan_sat, firma_sat, asansör_tipi, "Paket Komple Asansor", "N/A", 
-                    0.0, 0.0, aktif_fiyat_sat, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                    aktif_fiyat_sat, aktif_fiyat_sat, (aktif_fiyat_sat * active_rate), active_rate, 
-                    0.0, 0.0, kdv_orani_sat, kdv_tutar, genel_top, detay_data=pdf_data_tech, images_paths={}
-                )
+                pdf_bytes_sat = generate_komple_satis_pdf(pdf_data_sat, rows_list_sat)
                 
                 # Save to teklifler.csv (package sales database)
                 if df_teklifler.empty or teklif_no_sat not in df_teklifler["Teklif_ID"].astype(str).values:
@@ -2577,8 +2936,8 @@ elif secilen_modul == "💼 Asansör Satış & Revizyon":
                         "Kalinlik_mm": 0.0,
                         "Net_Agirlik_kg": 0.0,
                         "Fire_Orani": 0.0,
-                        "Tutar_EUR": aktif_fiyat_sat,
-                        "Tutar_TRY": aktif_fiyat_sat * active_rate,
+                        "Tutar_EUR": toplam_fiyat_eur,
+                        "Tutar_TRY": toplam_fiyat_tl,
                         "Durum": "Bekliyor",
                         "Hazirlayan": hazirlayan_sat,
                         "Iletim_Durumu": "Gönderilmedi",
