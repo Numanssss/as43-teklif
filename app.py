@@ -303,6 +303,9 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
     
     class PDF(FPDF):
         def header(self):
+            # Only draw header on Page 1
+            if self.page != 1:
+                return
             # One-page unified header
             logo_path = get_processed_logo_path()
             if logo_path:
@@ -432,15 +435,15 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
     pdf.cell(55, 5.5, f"{hammadde_maliyeti_eur:.2f} EUR  ", 1, 1, 'R', fill=True)
     
     pdf.cell(85, 5.5, "   Lazer Kesim Maliyeti", 1, 0, 'L', fill=False)
-    pdf.cell(50, 5.5, f"{lazer_suresi:.1f} dk", 1, 0, 'C', fill=False)
+    pdf.cell(50, 5.5, "", 1, 0, 'C', fill=False)
     pdf.cell(55, 5.5, f"{lazer_maliyeti_eur:.2f} EUR  ", 1, 1, 'R', fill=False)
     
     pdf.cell(85, 5.5, "   Bukum Maliyeti", 1, 0, 'L', fill=True)
-    pdf.cell(50, 5.5, f"{bukum_suresi:.1f} dk", 1, 0, 'C', fill=True)
+    pdf.cell(50, 5.5, "", 1, 0, 'C', fill=True)
     pdf.cell(55, 5.5, f"{bukum_maliyeti_eur:.2f} EUR  ", 1, 1, 'R', fill=True)
     
     pdf.cell(85, 5.5, "   Iscilik & Montaj Maliyeti", 1, 0, 'L', fill=False)
-    pdf.cell(50, 5.5, f"{iscilik_suresi:.1f} dk", 1, 0, 'C', fill=False)
+    pdf.cell(50, 5.5, "", 1, 0, 'C', fill=False)
     pdf.cell(55, 5.5, f"{iscilik_maliyeti_eur:.2f} EUR  ", 1, 1, 'R', fill=False)
     
     pdf.cell(85, 5.5, f"   Enerji & Sabit Giderler Payi (%{sabit_gider_payi})", 1, 0, 'L', fill=True)
@@ -683,12 +686,14 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
         "5. Montaji biten tesislerin, teslim/gecici kabul tarihine kadar korunmasi isverene aittir."
     ]
     for item in items:
+        pdf.set_x(15)
         pdf.multi_cell(180, 4.5, clean(item))
     pdf.ln(4)
     
     # Section 2: Emniyet ile İlgili Hususlar
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 9)
+    pdf.set_x(15)
     pdf.cell(180, 6, "  2. EMNIYET ILE ILGILI HUSUSLAR", 0, 1, "L", fill=True)
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Helvetica", "", 8.5)
@@ -699,12 +704,14 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
         "Calisma Bakanligi'nin is guvenligi talimatlari geregi saniyede alinmasi gereken "
         "tedbirlerin korunmasi ve uygulanmasi isverenin sorumlulugundadir."
     )
+    pdf.set_x(15)
     pdf.multi_cell(180, 4.5, clean(safety_text))
     pdf.ln(4)
     
     # Section 3: Bakım ve Garanti Süresi
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 9)
+    pdf.set_x(15)
     pdf.cell(180, 6, "  3. BAKIM VE GARANTI SURESI", 0, 1, "L", fill=True)
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Helvetica", "", 8.5)
@@ -715,6 +722,7 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
         "36 (Otuz alti) ay sureyle garanti kapsamindadir. Garanti suresinin gecerli kalabilmesi icin "
         "bedeli mukabili bakim anlasmasinin asansoru monte eden yetkili firma ile yapilmis olmasi sarttir."
     )
+    pdf.set_x(15)
     pdf.multi_cell(180, 4.5, clean(warranty_text))
     
     out = pdf.output(dest='S')
@@ -1201,19 +1209,21 @@ def generate_asansor_imalat_pdf(data, images):
     pdf.ln(2)
     
     items = [
-        "1. Asansor kuyu icerisinde yapilmasi gereken siva, alci, iskele and boya isleri.",
-        "2. Asansor kapi kenarlarinin tamirat, boya and kaplama islemleri.",
+        "1. Asansor kuyu icerisinde yapilmasi gereken siva, alci, iskele ve boya isleri.",
+        "2. Asansor kapi kenarlarinin tamirat, boya ve kaplama islemleri.",
         "3. Kumanda panosunun yanina 380V besleme enerjisinin getirilmesi.",
-        "4. Kuyu dibi temizligi, kuyu dibi merdiveni and kuyu bolunmesi profillerinin saglamlastirilmasi.",
+        "4. Kuyu dibi temizligi, kuyu dibi merdiveni ve kuyu bolunmesi profillerinin saglamlastirilmasi.",
         "5. Montaji biten tesislerin, teslim/gecici kabul tarihine kadar korunmasi isverene aittir."
     ]
     for item in items:
+        pdf.set_x(15)
         pdf.multi_cell(180, 4.5, clean(item))
     pdf.ln(4)
     
     # Section 2: Emniyet ile İlgili Hususlar
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 9)
+    pdf.set_x(15)
     pdf.cell(180, 6, "  2. EMNIYET ILE ILGILI HUSUSLAR", 0, 1, "L", fill=True)
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Helvetica", "", 8.5)
@@ -1222,24 +1232,27 @@ def generate_asansor_imalat_pdf(data, images):
     safety_text = (
         "ISVEREN, is ve isci guvenligi ile ilgili bilumum gorevleri yapmakla yukumludur. "
         "Calisma Bakanligi'nin is guvenligi talimatlari geregi saniyede alinmasi gereken "
-        "tedbirlerin korunmasi and uygulanmasi isverenin sorumlulugundadir."
+        "tedbirlerin korunmasi ve uygulanmasi isverenin sorumlulugundadir."
     )
+    pdf.set_x(15)
     pdf.multi_cell(180, 4.5, clean(safety_text))
     pdf.ln(4)
     
     # Section 3: Bakım ve Garanti Süresi
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 9)
+    pdf.set_x(15)
     pdf.cell(180, 6, "  3. BAKIM VE GARANTI SURESI", 0, 1, "L", fill=True)
     pdf.set_text_color(0, 0, 0)
     pdf.set_font("Helvetica", "", 8.5)
     pdf.ln(2)
     
     warranty_text = (
-        "Teslim edilen tum ekipmanlar malzeme, iscilik and montaj hatalarina karsi gecici kabulden itibaren "
+        "Teslim edilen tum ekipmanlar malzeme, iscilik ve montaj hatalarina karsi gecici kabulden itibaren "
         "36 (Otuz alti) ay sureyle garanti kapsamindadir. Garanti suresinin gecerli kalabilmesi icin "
         "bedeli mukabili bakim anlasmasinin asansoru monte eden yetkili firma ile yapilmis olmasi sarttir."
     )
+    pdf.set_x(15)
     pdf.multi_cell(180, 4.5, clean(warranty_text))
     
     out = pdf.output(dest='S')
