@@ -297,6 +297,7 @@ FILE_GELIRLER = "metal_gelirler.csv"
 FILE_SAC_FIYATLARI = "sac_fiyatlari.csv"
 FILE_TEKLIFLER = "teklifler.csv"
 FILE_IS_EMIRLERI = "is_emirleri.csv"
+FILE_REVIZYON_TEKLIFLER = "revizyon_teklifler.csv"
 
 def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_kalinligi, net_agirlik, fire_orani, hammadde_maliyeti_eur, lazer_suresi, lazer_maliyeti_eur, bukum_suresi, bukum_maliyeti_eur, iscilik_suresi, iscilik_maliyeti_eur, sabit_gider_payi, sabit_gider_maliyeti_eur, toplam_maliyet_eur, liste_fiyati_eur, liste_fiyati_try, active_rate, iskonto_orani, iskonto_tutari_eur, kdv_orani, kdv_tutari_eur, genel_toplam_eur, detay_data=None, images_paths=None):
     from fpdf import FPDF
@@ -1326,6 +1327,293 @@ def generate_asansor_imalat_pdf(data, images):
         return out.encode('latin1')
     return bytes(out)
 
+def generate_revizyon_pdf(data, rows):
+    from fpdf import FPDF
+    
+    class PDF(FPDF):
+        def header(self):
+            pass
+        def footer(self):
+            pass
+
+    def clean(t):
+        if not t: return ""
+        t = str(t)
+        replacements = {
+            'ı': 'i', 'İ': 'I', 'ş': 's', 'Ş': 'S',
+            'ğ': 'g', 'Ğ': 'G', 'ü': 'u', 'Ü': 'U',
+            'ö': 'o', 'Ö': 'O', 'ç': 'c', 'Ç': 'C',
+            '€': 'EUR', '’': "'", '‘': "'", '”': '"', '“': '"'
+        }
+        for k, v in replacements.items():
+            t = t.replace(k, v)
+        return t
+
+    pdf = PDF()
+    pdf.alias_nb_pages()
+    pdf.add_page()
+    pdf.set_margins(10, 10, 10)
+    pdf.set_auto_page_break(False)
+    
+    # 1. LOGO AND COMPANY TITLE HEADER
+    logo_path = get_processed_logo_path()
+    if logo_path:
+        pdf.image(logo_path, 12, 10, 32)
+    else:
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.set_xy(12, 12)
+        pdf.cell(32, 10, "AS43 GRUP")
+        
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_xy(48, 8)
+    pdf.cell(140, 5, "REVIZYON TEKLIFI", ln=True, align="C")
+    
+    pdf.set_font("Helvetica", "", 7.5)
+    pdf.set_x(48)
+    pdf.cell(140, 4.2, "Pirler Mh. A.Mustafa Pasa Sk. 13 Turkel Apt. K.1 D.13 KUTAHYA", ln=True, align="C")
+    pdf.set_x(48)
+    pdf.cell(140, 4.2, "AS 43 ULUCA KARDESLER ASANSOR IMALAT MONTAJ INSAAT SAN.TIC.PAZ.LTD.STI.", ln=True, align="C")
+    pdf.set_x(48)
+    pdf.cell(140, 4.2, "TEL: 0274 216 30 81  FAX: 0274 216 30 43  E-posta: asulu43@gmail.com", ln=True, align="C")
+    
+    pdf.ln(5)
+    
+    # 2. METADATA TABLE (Double column)
+    y_meta = pdf.get_y()
+    pdf.rect(10, y_meta, 190, 24)
+    # Draw grid lines
+    pdf.line(10, y_meta + 6, 200, y_meta + 6)
+    pdf.line(10, y_meta + 12, 200, y_meta + 12)
+    pdf.line(10, y_meta + 18, 200, y_meta + 18)
+    pdf.line(125, y_meta, 125, y_meta + 24) # Column split
+    
+    # Labels
+    pdf.set_font("Helvetica", "B", 6.5)
+    # Row 1
+    pdf.set_xy(11, y_meta + 1)
+    pdf.cell(35, 4, "BINA ADI / ADRESI:")
+    pdf.set_xy(126, y_meta + 1)
+    pdf.cell(35, 4, "KONTROL RAPOR NUMARASI:")
+    # Row 2
+    pdf.set_xy(11, y_meta + 7)
+    pdf.cell(35, 4, "BINA SORUMLUSU / TEL NO:")
+    pdf.set_xy(126, y_meta + 7)
+    pdf.cell(35, 4, "KONTROL RAPOR TARIHI:")
+    # Row 3
+    pdf.set_xy(11, y_meta + 13)
+    pdf.cell(35, 4, "TEKLIF NUMARASI:")
+    pdf.set_xy(126, y_meta + 13)
+    pdf.cell(35, 4, "ASANSOR SERI NUMARASI:")
+    # Row 4
+    pdf.set_xy(11, y_meta + 19)
+    pdf.cell(35, 4, "TEKLIF TARIHI:")
+    pdf.set_xy(126, y_meta + 19)
+    pdf.cell(35, 4, "TEKLIFI HAZIRLAYAN:")
+    
+    # Values
+    pdf.set_font("Helvetica", "", 7)
+    # Row 1
+    pdf.set_xy(48, y_meta + 1)
+    pdf.cell(75, 4, clean(data.get("bina_adi_adresi", "")))
+    pdf.set_xy(163, y_meta + 1)
+    pdf.cell(35, 4, clean(data.get("rapor_no", "")))
+    # Row 2
+    pdf.set_xy(48, y_meta + 7)
+    pdf.cell(75, 4, clean(data.get("bina_sorumlusu_tel", "")))
+    pdf.set_xy(163, y_meta + 7)
+    pdf.cell(35, 4, clean(data.get("rapor_tarihi", "")))
+    # Row 3
+    pdf.set_xy(48, y_meta + 13)
+    pdf.cell(75, 4, clean(data.get("teklif_no", "")))
+    pdf.set_xy(163, y_meta + 13)
+    pdf.cell(35, 4, clean(data.get("seri_no", "")))
+    # Row 4
+    pdf.set_xy(48, y_meta + 19)
+    pdf.cell(75, 4, clean(data.get("teklif_tarihi", "")))
+    pdf.set_xy(163, y_meta + 19)
+    pdf.cell(35, 4, clean(data.get("hazirlayan", "")))
+    
+    pdf.ln(7)
+    
+    # 3. REVISION DETAILS GRID (Nezih Apt style table)
+    # Headers
+    y_table = pdf.get_y()
+    pdf.set_fill_color(240, 240, 240)
+    pdf.set_font("Helvetica", "B", 7)
+    pdf.set_xy(10, y_table)
+    pdf.cell(15, 6, "SIRA NO", 1, 0, "C")
+    pdf.cell(90, 6, "   YAPILACAK ISLEM / ACIKLAMA", 1, 0, "L")
+    pdf.cell(35, 6, "KONTROL RAPORU MD", 1, 0, "C")
+    pdf.cell(12, 6, "BIRIM", 1, 0, "C")
+    pdf.cell(10, 6, "MIKTAR", 1, 0, "C")
+    pdf.cell(28, 6, "TOPLAM (TL)", 1, 1, "R")
+    
+    pdf.set_font("Helvetica", "", 7)
+    total_tl = 0.0
+    for idx, row in enumerate(rows):
+        y_row = pdf.get_y()
+        pdf.set_xy(10, y_row)
+        pdf.cell(15, 6, str(idx + 1), 1, 0, "C")
+        
+        desc_str = clean(row.get("Yapılacak İşlem / Açıklama", ""))
+        pdf.set_font("Helvetica", "", 6.5 if len(desc_str) > 45 else 7)
+        pdf.cell(90, 6, "   " + desc_str, 1, 0, "L")
+        pdf.set_font("Helvetica", "", 7)
+        
+        pdf.cell(35, 6, clean(row.get("Kontrol Raporu Madde No", "")), 1, 0, "C")
+        pdf.cell(12, 6, clean(row.get("Birim", "AD")), 1, 0, "C")
+        
+        qty = float(row.get("Miktar", 1))
+        pdf.cell(10, 6, f"{qty:.0f}", 1, 0, "C")
+        
+        line_tot = float(row.get("Toplam Fiyat (TL)", 0))
+        total_tl += line_tot
+        pdf.cell(28, 6, f"{line_tot:,.2f} TL", 1, 1, "R")
+        
+    # Totals Section
+    kdv_rate = float(data.get("kdv_orani", 20)) / 100.0
+    kdv_tl = total_tl * kdv_rate
+    grand_tot_tl = total_tl + kdv_tl
+    
+    active_rate = float(data.get("kur", 1.0))
+    grand_tot_eur = grand_tot_tl / active_rate
+    
+    y_sum = pdf.get_y()
+    pdf.set_x(10)
+    pdf.set_font("Helvetica", "B", 7)
+    pdf.set_fill_color(255, 255, 0)
+    
+    pdf.set_xy(10, y_sum)
+    pdf.cell(40, 5, " ODEME SEKLI :", 1, 0, "L", fill=True)
+    pdf.set_font("Helvetica", "", 7)
+    pdf.cell(100, 5, clean(data.get("odeme_sekli", "")), 1, 0, "L")
+    pdf.set_font("Helvetica", "B", 7)
+    pdf.cell(22, 5, "TOPLAM :", 1, 0, "R")
+    pdf.cell(28, 5, f"{total_tl:,.2f} TL", 1, 1, "R")
+    
+    pdf.set_x(10)
+    pdf.set_font("Helvetica", "B", 7)
+    pdf.cell(40, 5, " NOT :", 1, 0, "L", fill=True)
+    pdf.set_font("Helvetica", "", 7)
+    pdf.cell(100, 5, clean(data.get("not", "")), 1, 0, "L")
+    pdf.set_font("Helvetica", "B", 7)
+    pdf.cell(22, 5, f"KDV (%{data.get('kdv_orani', 20)}) :", 1, 0, "R")
+    pdf.cell(28, 5, f"{kdv_tl:,.2f} TL", 1, 1, "R")
+    
+    pdf.set_x(10)
+    pdf.set_font("Helvetica", "B", 7)
+    pdf.cell(140, 6.5, "TEKLIF GENEL SARTLARI (EUR Esdegeri: " + f"{grand_tot_eur:,.2f} EUR" + ")", 1, 0, "C", fill=True)
+    pdf.cell(22, 6.5, "GENEL TOPLAM :", 1, 0, "R")
+    pdf.cell(28, 6.5, f"{grand_tot_tl:,.2f} TL", 1, 1, "R")
+    
+    pdf.ln(3)
+    
+    pdf.set_font("Helvetica", "I", 7.5)
+    pdf.set_x(10)
+    pdf.cell(190, 4, "Revizyon teklif formumuzun onaylanmasi halinde yukaridaki sartlarin hepsi kabul edilmis sayilir.", ln=True)
+    
+    # Page 2: General Terms & Safety
+    pdf.add_page()
+    pdf.set_margins(15, 15, 15)
+    pdf.set_xy(15, 15)
+    
+    pdf.set_draw_color(0, 0, 0)
+    pdf.rect(15, 15, 180, 15)
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.cell(180, 15, "EK-1: GENEL SARTLAR VE ISVEREN SORUMLULUKLARI", 0, 1, "C")
+    pdf.ln(5)
+    
+    pdf.set_fill_color(245, 158, 11)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.set_x(15)
+    pdf.cell(180, 6, "  1. MONTAJ ONCESI ISVERENE AIT ISLER (Karsi Tarafin Yapmasi Gerekenler)", 0, 1, "L", fill=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.ln(2)
+    
+    items = [
+        "1. Asansor kuyu icerisinde yapilmasi gereken siva, alci, iskele ve boya isleri.",
+        "2. Asansor kapi kenarlarinin tamirat, boya ve kaplama islemleri.",
+        "3. Kumanda panosunun yanina 380V besleme enerjisinin getirilmesi.",
+        "4. Kuyu dibi temizligi, kuyu dibi merdiveni ve kuyu bolunmesi profillerinin saglamlastirilmasi.",
+        "5. Montaji biten tesislerin, teslim/gecici kabul tarihine kadar korunmasi isverene aittir."
+    ]
+    for item in items:
+        pdf.set_x(15)
+        pdf.multi_cell(180, 4.5, clean(item))
+    pdf.ln(4)
+    
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.set_x(15)
+    pdf.cell(180, 6, "  2. EMNIYET ILE ILGILI HUSUSLAR", 0, 1, "L", fill=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.ln(2)
+    
+    safety_text = (
+        "ISVEREN, is ve isci guvenligi ile ilgili bilumum gorevleri yapmakla yukumludur. "
+        "Calisma Bakanligi'nin is guvenligi talimatlari geregi saniyede alinmasi gereken "
+        "tedbirlerin korunmasi ve uygulanmasi isverenin sorumlulugundadir."
+    )
+    pdf.set_x(15)
+    pdf.multi_cell(180, 4.5, clean(safety_text))
+    pdf.ln(4)
+    
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.set_x(15)
+    pdf.cell(180, 6, "  3. BAKIM VE GARANTI SURESI", 0, 1, "L", fill=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.ln(2)
+    
+    warranty_text = (
+        "Teslim edilen tum ekipmanlar malzeme, iscilik ve montaj hatalarina karsi gecici kabulden itibaren "
+        "36 (Otuz alti) ay sureyle garanti kapsamindadir. Garanti suresinin gecerli kalabilmesi icin "
+        "bedeli mukabili bakim anlasmasinin asansoru monte eden yetkili firma ile yapilmis olmasi sarttir."
+    )
+    pdf.set_x(15)
+    pdf.multi_cell(180, 4.5, clean(warranty_text))
+    
+    pdf.ln(10)
+    pdf.set_font('Helvetica', 'B', 8.5)
+    pdf.set_text_color(245, 158, 11)
+    pdf.set_x(15)
+    pdf.cell(0, 5, "EK-1 SORUMLULUK ONAY ALANI", ln=True)
+    pdf.set_draw_color(245, 158, 11)
+    pdf.line(15, pdf.get_y(), 195, pdf.get_y())
+    pdf.ln(2.5)
+    
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font('Helvetica', 'B', 8)
+    y_sig_p2 = pdf.get_y()
+    
+    pdf.set_xy(15, y_sig_p2)
+    pdf.cell(85, 4, "AS43 GRUP LAZER & METAL", ln=True, align='C')
+    pdf.set_x(15)
+    pdf.set_font('Helvetica', '', 7)
+    pdf.cell(85, 3.5, "(Yuklenici Kase & Yetkili Imza)", ln=True, align='C')
+    pdf.ln(6)
+    pdf.set_x(15)
+    pdf.cell(85, 3.5, "____________________________", ln=True, align='C')
+    
+    pdf.set_xy(110, y_sig_p2)
+    pdf.set_font('Helvetica', 'B', 8)
+    pdf.cell(85, 4, clean(data.get("bina_adi_adresi", "Isveren")), ln=True, align='C')
+    pdf.set_xy(110, pdf.get_y())
+    pdf.set_font('Helvetica', '', 7)
+    pdf.cell(85, 3.5, "(Isveren Kase & Paraf)", ln=True, align='C')
+    pdf.ln(6)
+    pdf.set_xy(110, pdf.get_y())
+    pdf.cell(85, 3.5, "____________________________", ln=True, align='C')
+    
+    out = pdf.output(dest='S')
+    if isinstance(out, str):
+        return out.encode('latin1')
+    return bytes(out)
+
 DEFAULT_HEADERS_ASANSOR = ["Asansör_ID", "Konum", "Durum (Etiket)", "Son_Bakım_Notları", "Bekleyen_Eksikler", "Adres"]
 
 def init_databases():
@@ -1383,6 +1671,15 @@ def init_databases():
         ])
         df_is_emri_template.to_csv(FILE_IS_EMIRLERI, index=False, encoding='utf-8-sig')
 
+    if not os.path.exists(FILE_REVIZYON_TEKLIFLER):
+        df_rev_template = pd.DataFrame(columns=[
+            "Teklif_ID", "Tarih", "Musteri", "Bina_Adi", "Bina_Sorumlusu", "Bina_Telefon",
+            "Rapor_No", "Rapor_Tarihi", "Seri_No", "Hazirlayan", "Satirlar_JSON",
+            "Toplam_TL", "Toplam_EUR", "KDV_TL", "KDV_EUR", "Genel_Toplam_TL", "Genel_Toplam_EUR",
+            "Odeme_Sekli", "Not", "KDV_Orani"
+        ])
+        df_rev_template.to_csv(FILE_REVIZYON_TEKLIFLER, index=False, encoding='utf-8-sig')
+
 init_databases()
 
 try:
@@ -1402,6 +1699,7 @@ try:
     df_sac_fiyatlari = pd.read_csv(FILE_SAC_FIYATLARI, encoding='utf-8-sig').dropna(how='all')
     df_teklifler = pd.read_csv(FILE_TEKLIFLER, encoding='utf-8-sig').dropna(how='all')
     df_is_emirleri = pd.read_csv(FILE_IS_EMIRLERI, encoding='utf-8-sig').dropna(how='all')
+    df_revizyon_teklifler = pd.read_csv(FILE_REVIZYON_TEKLIFLER, encoding='utf-8-sig').dropna(how='all')
 except Exception as e:
     st.error(f"Veritabanı yükleme hatası: {e}")
     st.stop()
@@ -1665,6 +1963,7 @@ secilen_modul = st.sidebar.radio(
     "Görüntülenecek Modül:",
     [
         "✍️ Akıllı Teklif Sihirbazı",
+        "💼 Asansör Satış & Revizyon",
         "🛗 Kabin Üretim İş Emri",
         "📋 Geçmiş Teklifler & Takip",
         "⚙️ Sistem Ayarları & Sac Fiyatları",
@@ -2001,6 +2300,307 @@ if secilen_modul == "✍️ Akıllı Teklif Sihirbazı":
             )
 
 # ========================================================
+# 1A. MODÜL: ASANSÖR SATIŞ & REVİZYON TEKLİFİ
+# ========================================================
+elif secilen_modul == "💼 Asansör Satış & Revizyon":
+    st.markdown("<div class='main-title'>Asansör Satış & Revizyon Teklifi</div>", unsafe_allow_html=True)
+    st.markdown("<div class='main-subtitle'>Asansör Paket Satış ve Revizyon/Modernizasyon Teklifi Hazırlama Modülü</div>", unsafe_allow_html=True)
+    
+    # Selection of sub-type
+    sub_teklif_tipi = st.selectbox(
+        "Teklif Türü Seçiniz:",
+        ["🔧 Revizyon / Modernizasyon Teklifi", "📦 Komple Asansör Satış Teklifi"],
+        index=0
+    )
+    
+    if sub_teklif_tipi == "🔧 Revizyon / Modernizasyon Teklifi":
+        st.subheader("📋 Revizyon Teklif Bilgileri")
+        
+        col_r1, col_r2 = st.columns(2)
+        with col_r1:
+            bina_adi = st.text_input("Bina Adı / Adresi:", value="NEZİH APT BALIKLI MAH. SIR SOK. NO:13 KÜTAHYA/MERKEZ")
+            bina_sorumlusu = st.text_input("Bina Sorumlusu / Telefon Numarası:", value="REFİK YÜCESOY")
+            
+            current_year_short = str(datetime.datetime.now().year)[2:]
+            default_rev_no = f"AS43.26.{len(df_revizyon_teklifler)+1:02d}"
+            teklif_no = st.text_input("Teklif Numarası:", value=default_rev_no)
+            
+            teklif_tarihi = st.text_input("Teklif Tarihi:", value=datetime.date.today().strftime('%d.%m.%Y'))
+        
+        with col_r2:
+            rapor_no = st.text_input("Kontrol Rapor Numarası:", value="")
+            rapor_tarihi = st.text_input("Kontrol Rapor Tarihi:", value="")
+            seri_no = st.text_input("Asansör Seri Numarası:", value="")
+            hazirlayan = st.text_input("Teklifi Hazırlayan:", value=st.session_state.get("username", "ÜNAL ULUCA").upper())
+            
+        st.markdown("---")
+        st.subheader("🔧 Teklif Kalemleri (Dinamik Tablo)")
+        st.info("💡 Tablonun en altındaki boş satıra çift tıklayarak yeni satır ekleyip yapılacak işlemleri yazabilirsiniz.")
+        
+        col_c1, col_c2 = st.columns([1, 2])
+        with col_c1:
+            base_currency = st.selectbox("Giriş Para Birimi:", ["EUR", "TL"], index=1)
+        with col_c2:
+            st.write(f"Aktif Euro Kuru: **{active_rate:.2f} TRY**")
+            
+        if "revizyon_rows" not in st.session_state:
+            st.session_state["revizyon_rows"] = pd.DataFrame([
+                {"Yapılacak İşlem / Açıklama": "HALAT İŞARETLEMELERİ VE EKSİKLERİ", "Kontrol Raporu Madde No": "", "Birim": "AD", "Miktar": 1.0, "Birim Fiyat": 1500.0},
+                {"Yapılacak İşlem / Açıklama": "SINIR KESİCİ BAYRAK VE SWİCH GRUBU", "Kontrol Raporu Madde No": "", "Birim": "AD", "Miktar": 2.0, "Birim Fiyat": 600.0},
+            ])
+            
+        edited_df = st.data_editor(
+            st.session_state["revizyon_rows"],
+            num_rows="dynamic",
+            use_container_width=True,
+            column_config={
+                "Yapılacak İşlem / Açıklama": st.column_config.TextColumn("Yapılacak İşlem / Açıklama", width="large", required=True),
+                "Kontrol Raporu Madde No": st.column_config.TextColumn("Rapor Madde No", width="medium"),
+                "Birim": st.column_config.SelectboxColumn("Birim", options=["AD", "METRE", "TAKIM", "SET", "KG"], default="AD"),
+                "Miktar": st.column_config.NumberColumn("Miktar", min_value=1.0, default=1.0, step=1.0),
+                "Birim Fiyat": st.column_config.NumberColumn(f"Birim Fiyat ({base_currency})", min_value=0.0, default=0.0, step=10.0),
+            }
+        )
+        
+        st.session_state["revizyon_rows"] = edited_df
+        
+        rows_list = []
+        total_tl = 0.0
+        total_eur = 0.0
+        
+        for idx, r in edited_df.iterrows():
+            desc = r.get("Yapılacak İşlem / Açıklama", "")
+            if not desc or pd.isna(desc): continue
+            
+            qty = float(r.get("Miktar", 1.0)) if not pd.isna(r.get("Miktar")) else 1.0
+            b_fiyat = float(r.get("Birim Fiyat", 0.0)) if not pd.isna(r.get("Birim Fiyat")) else 0.0
+            
+            if base_currency == "TL":
+                line_tl = qty * b_fiyat
+                line_eur = line_tl / active_rate
+            else:
+                line_eur = qty * b_fiyat
+                line_tl = line_eur * active_rate
+                
+            total_tl += line_tl
+            total_eur += line_eur
+            
+            rows_list.append({
+                "Yapılacak İşlem / Açıklama": desc,
+                "Kontrol Raporu Madde No": r.get("Kontrol Raporu Madde No", "") if not pd.isna(r.get("Kontrol Raporu Madde No")) else "",
+                "Birim": r.get("Birim", "AD") if not pd.isna(r.get("Birim")) else "AD",
+                "Miktar": qty,
+                "Birim Fiyat (TL)": b_fiyat if base_currency == "TL" else b_fiyat * active_rate,
+                "Toplam Fiyat (TL)": line_tl,
+                "Toplam Fiyat (EUR)": line_eur
+            })
+            
+        kdv_orani = st.number_input("KDV Oranı (%):", min_value=0, max_value=100, value=20)
+        kdv_tl = total_tl * (kdv_orani / 100.0)
+        grand_total_tl = total_tl + kdv_tl
+        
+        kdv_eur = total_eur * (kdv_orani / 100.0)
+        grand_total_eur = total_eur + kdv_eur
+        
+        col_sub1, col_sub2 = st.columns(2)
+        with col_sub1:
+            odeme_sekli = st.text_input("Ödeme Şekli:", value="PEŞİN")
+        with col_sub2:
+            not_alani = st.text_input("Teklif Notu:", value="MAVİ ETİKET ALINACAK ŞEKİLDE FİYATLANDIRMA YAPILMIŞTIR.")
+            
+        st.markdown(f"""
+        <div style='background: #1e293b; border-left: 8px solid #F59E0B; border-radius: 12px; padding: 1.5rem; color: #f8fafc; margin: 15px 0;'>
+            <h3 style='margin-top:0; color:#F59E0B;'>📊 Hesaplanan Genel Toplamlar</h3>
+            <table style='width: 100%; border-collapse: collapse;'>
+                <tr style='border-bottom: 1px solid #334155;'>
+                    <td style='padding: 8px 0;'><b>Toplam (KDV Hariç):</b></td>
+                    <td style='text-align: right;'><b>{total_tl:,.2f} TL</b></td>
+                    <td style='text-align: right; color: #94a3b8;'><i>({total_eur:,.2f} EUR)</i></td>
+                </tr>
+                <tr style='border-bottom: 1px solid #334155;'>
+                    <td style='padding: 8px 0;'><b>KDV (%{kdv_orani}):</b></td>
+                    <td style='text-align: right;'>{kdv_tl:,.2f} TL</td>
+                    <td style='text-align: right; color: #94a3b8;'><i>({kdv_eur:,.2f} EUR)</i></td>
+                </tr>
+                <tr style='background: #334155; font-size: 1.1rem;'>
+                    <td style='padding: 10px; border-radius: 6px 0 0 6px;'><b>GENEL TOPLAM:</b></td>
+                    <td style='text-align: right; padding: 10px;'><b>{grand_total_tl:,.2f} TL</b></td>
+                    <td style='text-align: right; padding: 10px; color: #F59E0B; border-radius: 0 6px 6px 0;'><b>{grand_total_eur:,.2f} EUR</b></td>
+                </tr>
+            </table>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        if st.button("💾 Revizyon Teklifini Kaydet & PDF Oluştur", use_container_width=True):
+            if not rows_list:
+                st.error("Lütfen teklif tablosuna en az bir satır ekleyin!")
+            else:
+                pdf_data = {
+                    "bina_adi_adresi": bina_adi,
+                    "bina_sorumlusu_tel": bina_sorumlusu,
+                    "teklif_no": teklif_no,
+                    "teklif_tarihi": teklif_tarihi,
+                    "rapor_no": rapor_no,
+                    "rapor_tarihi": rapor_tarihi,
+                    "seri_no": seri_no,
+                    "hazirlayan": hazirlayan,
+                    "odeme_sekli": odeme_sekli,
+                    "not": not_alani,
+                    "kdv_orani": kdv_orani,
+                    "kur": active_rate
+                }
+                
+                try:
+                    pdf_bytes_rev = generate_revizyon_pdf(pdf_data, rows_list)
+                    
+                    import json
+                    satirlar_json = json.dumps(rows_list, ensure_ascii=False)
+                    
+                    if df_revizyon_teklifler.empty or teklif_no not in df_revizyon_teklifler["Teklif_ID"].astype(str).values:
+                        yeni_rev = {
+                            "Teklif_ID": teklif_no,
+                            "Tarih": datetime.date.today().strftime('%Y-%m-%d'),
+                            "Musteri": bina_adi.split(" ")[0] if bina_adi else "Bilinmeyen",
+                            "Bina_Adi": bina_adi,
+                            "Bina_Sorumlusu": bina_sorumlusu,
+                            "Bina_Telefon": "",
+                            "Rapor_No": rapor_no,
+                            "Rapor_Tarihi": rapor_tarihi,
+                            "Seri_No": seri_no,
+                            "Hazirlayan": hazirlayan,
+                            "Satirlar_JSON": satirlar_json,
+                            "Toplam_TL": total_tl,
+                            "Toplam_EUR": total_eur,
+                            "KDV_TL": kdv_tl,
+                            "KDV_EUR": kdv_eur,
+                            "Genel_Toplam_TL": grand_total_tl,
+                            "Genel_Toplam_EUR": grand_total_eur,
+                            "Odeme_Sekli": odeme_sekli,
+                            "Not": not_alani,
+                            "KDV_Orani": kdv_orani
+                        }
+                        df_rev_yeni = pd.DataFrame([yeni_rev])
+                        df_rev_updated = pd.concat([df_revizyon_teklifler, df_rev_yeni], ignore_index=True)
+                        df_rev_updated.to_csv(FILE_REVIZYON_TEKLIFLER, index=False, encoding='utf-8-sig')
+                        
+                    st.success("Revizyon teklifi başarıyla kaydedildi!")
+                    
+                    def clean_name_sb(t):
+                        if not t: return ""
+                        t = str(t)
+                        replacements = {'ı': 'i', 'İ': 'I', 'ş': 's', 'Ş': 'S', 'ğ': 'g', 'Ğ': 'G', 'ü': 'u', 'Ü': 'U', 'ö': 'o', 'Ö': 'O', 'ç': 'c', 'Ç': 'C'}
+                        for k, v in replacements.items(): t = t.replace(k, v)
+                        return t
+                        
+                    st.download_button(
+                        label="📥 Revizyon Teklif PDF Dosyasını İndir",
+                        data=pdf_bytes_rev,
+                        file_name=f"Revizyon_Teklif_{teklif_no}_{clean_name_sb(bina_adi)[:20]}.pdf",
+                        mime="application/pdf",
+                        use_container_width=True
+                    )
+                except Exception as pdf_err:
+                    st.error(f"PDF dosyası oluşturulurken bir hata oluştu: {pdf_err}")
+                    
+    elif sub_teklif_tipi == "📦 Komple Asansör Satış Teklifi":
+        st.subheader("📋 Komple Asansör Satış Sözleşmesi & Teklif Formu")
+        st.info("Bu kısım asansör komple paket satış sözleşmesi metni, teknik şartlar ve taahhütlerden oluşur.")
+        
+        col_s1, col_s2 = st.columns(2)
+        with col_s1:
+            firma_sat = st.text_input("Firma / Müşteri Adı:", value="AS 43 ASANSÖR", key="firma_sat")
+            teklif_no_sat = st.text_input("Teklif Referans No:", value=f"AS43-{datetime.datetime.now().year}-{len(df_teklifler)+1:04d}", key="teklif_no_sat")
+            asansör_tipi = st.selectbox("Asansör Tipi:", ["Makine Dairesiz (MRL)", "Hidrolik", "Elektrikli Sürücülü"], index=0)
+            durak_sat = st.text_input("Durak Adedi:", value="5", key="durak_sat")
+            kapasite_sat = st.text_input("Kapasite (kg):", value="630", key="kapasite_sat")
+            
+        with col_s2:
+            hazirlayan_sat = st.text_input("Hazırlayan Yetkili:", value=st.session_state.get("username", "Ünal Uluca").upper(), key="haz_sat")
+            aktif_fiyat_sat = st.number_input("Paket Satış Fiyatı (EUR):", min_value=100.0, value=12500.0, step=500.0)
+            odeme_sekli_sat = st.text_input("Ödeme Koşulları:", value="%40 Sözleşmede, %40 Malzeme Tesliminde, %20 Geçici Kabulde", key="od_sat")
+            kdv_orani_sat = st.number_input("KDV Oranı (%):", min_value=0, max_value=100, value=20, key="kdv_sat")
+            
+        st.markdown("---")
+        st.subheader("⚙️ Kabin ve Teknik Detay Özellikleri")
+        
+        col_s3, col_s4 = st.columns(2)
+        with col_s3:
+            kabin_modeli_sat = st.text_input("Kabin Modeli:", value="ONY 2232", key="cab_sat")
+            doseme_sat = st.text_input("Döşeme Malzemesi:", value="Granit / Antibakteriyel", key="dos_sat")
+            tavan_sat = st.text_input("Tavan Modeli:", value="T-189", key="tav_sat")
+            
+        with col_s4:
+            kuyu_tipi_sat = st.text_input("Kuyu Tipi:", value="Betonarme Kuyu", key="kuy_sat")
+            kapi_kaplama_sat = st.text_input("Kapı Giriş Kaplaması:", value="304 Satine Paslanmaz", key="kap_sat")
+            not_sat = st.text_area("Genel Notlar ve Sözleşme Şartları:", value="EK-1'de belirtilen bina tadilatları ve hazırlıkları işverene aittir.", key="not_sat")
+            
+        if st.button("💾 Komple Satış Teklifi (PDF) Oluştur", use_container_width=True):
+            kdv_tutar = aktif_fiyat_sat * (kdv_orani_sat / 100.0)
+            genel_top = aktif_fiyat_sat + kdv_tutar
+            
+            pdf_data_tech = {
+                "kapasite": kapasite_sat,
+                "hiz": "1.0 m/s",
+                "durak": durak_sat,
+                "giris_sayisi": "TEK GİRİŞ",
+                "aski_tipi": "1:1 Askı",
+                "kuyu_tipi": kuyu_tipi_sat,
+                "ana_ray": "90x90x9",
+                "ana_ray_arasi": "1500 mm",
+                "kabin_modeli": kabin_modeli_sat,
+                "kabin_kaplama": "304 Satine Paslanmaz",
+                "doseme_tipi": doseme_sat,
+                "aksesuar_kaplama": "304 Satine Paslanmaz",
+                "kapi_giris_kaplama": kapi_kaplama_sat,
+                "tavan_modeli": tavan_sat,
+                "taban_modeli": doseme_sat,
+                "ayna_detay": "Tam Boy Ayna",
+                "not": not_sat
+            }
+            
+            try:
+                pdf_bytes_sat = generate_pdf(
+                    teklif_no_sat, hazirlayan_sat, firma_sat, asansör_tipi, "Paket Komple Asansor", "N/A", 
+                    0.0, 0.0, aktif_fiyat_sat, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                    aktif_fiyat_sat, aktif_fiyat_sat, (aktif_fiyat_sat * active_rate), active_rate, 
+                    0.0, 0.0, kdv_orani_sat, kdv_tutar, genel_top, detay_data=pdf_data_tech, images_paths={}
+                )
+                
+                # Save to teklifler.csv (package sales database)
+                if df_teklifler.empty or teklif_no_sat not in df_teklifler["Teklif_ID"].astype(str).values:
+                    yeni_teklif = {
+                        "Teklif_ID": teklif_no_sat,
+                        "Tarih": datetime.date.today().strftime('%Y-%m-%d'),
+                        "Musteri": firma_sat,
+                        "Sablon": asansör_tipi,
+                        "Malzeme_Tipi": "Komple Paket",
+                        "Kalinlik_mm": 0.0,
+                        "Net_Agirlik_kg": 0.0,
+                        "Fire_Orani": 0.0,
+                        "Tutar_EUR": aktif_fiyat_sat,
+                        "Tutar_TRY": aktif_fiyat_sat * active_rate,
+                        "Durum": "Bekliyor",
+                        "Hazirlayan": hazirlayan_sat,
+                        "Iletim_Durumu": "Gönderilmedi",
+                        "Odeme_Durumu": "Ödeme Bekleniyor"
+                    }
+                    df_tek_yeni = pd.DataFrame([yeni_teklif])
+                    df_tek_updated = pd.concat([df_teklifler, df_tek_yeni], ignore_index=True)
+                    df_tek_updated.to_csv(FILE_TEKLIFLER, index=False, encoding='utf-8-sig')
+                
+                st.success("Komple Paket Asansör Satış Teklifi başarıyla oluşturuldu ve kaydedildi!")
+                
+                st.download_button(
+                    label="📥 Komple Paket Satış Teklif PDF Dosyasını İndir",
+                    data=pdf_bytes_sat,
+                    file_name=f"Komple_Teklif_{teklif_no_sat}_{firma_sat}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True
+                )
+            except Exception as e:
+                st.error(f"Sözleşme PDF'i oluşturulurken bir hata oluştu: {e}")
+
+# ========================================================
 # 1B. MODÜL: ASANSÖR İMALAT TEKLİF FORMU
 # ========================================================
 elif secilen_modul == "🛗 Kabin Üretim İş Emri":
@@ -2221,43 +2821,107 @@ elif secilen_modul == "📋 Geçmiş Teklifler & Takip":
     st.markdown("<div class='main-title'>Geçmiş Teklifler ve Durum Takibi</div>", unsafe_allow_html=True)
     st.markdown("<div class='main-subtitle'>Oluşturulan Tekliflerin Yönetimi, İletimi ve Onay Süreçleri</div>", unsafe_allow_html=True)
     
-    if df_teklifler.empty:
-        st.info("Henüz kaydedilmiş bir teklif bulunmuyor.")
-    else:
-        st.dataframe(df_teklifler, use_container_width=True)
-        
-        st.markdown("#### ⚙️ Teklif İşlemleri & Güncelleme")
-        teklif_ids = df_teklifler["Teklif_ID"].astype(str).tolist()
-        secilen_teklif_id = st.selectbox("İşlem Yapılacak Teklif No:", teklif_ids)
-        
-        row_sel = df_teklifler[df_teklifler["Teklif_ID"].astype(str) == str(secilen_teklif_id)].iloc[0]
-        
-        col_op1, col_op2, col_op3 = st.columns(3)
-        with col_op1:
-            yeni_durum = st.selectbox("Onay Durumu:", ["Bekliyor", "Onaylandı", "Reddedildi"], index=["Bekliyor", "Onaylandı", "Reddedildi"].index(row_sel["Durum"]) if row_sel["Durum"] in ["Bekliyor", "Onaylandı", "Reddedildi"] else 0)
-        with col_op2:
-            yeni_iletim = st.selectbox("İletim Durumu:", ["Gönderilmedi", "E-posta ile Gönderildi", "WhatsApp ile Gönderildi"], index=0 if row_sel["Iletim_Durumu"] not in ["Gönderilmedi", "E-posta ile Gönderildi", "WhatsApp ile Gönderildi"] else ["Gönderilmedi", "E-posta ile Gönderildi", "WhatsApp ile Gönderildi"].index(row_sel["Iletim_Durumu"]))
-        with col_op3:
-            yeni_odeme = st.selectbox("Ödeme Durumu:", ["Ödeme Bekleniyor", "Ödeme Alındı", "Ödeme Gecikti"], index=0 if row_sel["Odeme_Durumu"] not in ["Ödeme Bekleniyor", "Ödeme Alındı", "Ödeme Gecikti"] else ["Ödeme Bekleniyor", "Ödeme Alındı", "Ödeme Gecikti"].index(row_sel["Odeme_Durumu"]))
+    tab_p1, tab_p2 = st.tabs(["💼 Standart ve Komple Paket Teklifleri", "🔧 Revizyon / Modernizasyon Teklifleri"])
+    
+    with tab_p1:
+        if df_teklifler.empty:
+            st.info("Henüz kaydedilmiş bir standart teklif bulunmuyor.")
+        else:
+            st.dataframe(df_teklifler, use_container_width=True)
             
-        col_btn1, col_btn2 = st.columns([1, 1])
-        with col_btn1:
-            if st.button("Durumu Güncelle", use_container_width=True):
-                df_teklifler.loc[df_teklifler["Teklif_ID"].astype(str) == str(secilen_teklif_id), "Durum"] = yeni_durum
-                df_teklifler.loc[df_teklifler["Teklif_ID"].astype(str) == str(secilen_teklif_id), "Iletim_Durumu"] = yeni_iletim
-                df_teklifler.loc[df_teklifler["Teklif_ID"].astype(str) == str(secilen_teklif_id), "Odeme_Durumu"] = yeni_odeme
-                df_teklifler.to_csv(FILE_TEKLIFLER, index=False, encoding='utf-8-sig')
-                st.success("Teklif durumu güncellendi!")
-                st.rerun()
-        
-        with col_btn2:
-            st.markdown("<p style='color:#ef4444; font-weight:bold; margin-bottom: 2px; margin-top: -10px;'>⚠️ Tehlikeli Alan</p>", unsafe_allow_html=True)
-            confirm_sil = st.checkbox("Seçili teklifi silmeyi onaylıyorum.", key="confirm_delete_check")
-            if st.button("🗑️ Teklifi Kalıcı Olarak Sil", disabled=not confirm_sil, use_container_width=True):
-                df_teklifler = df_teklifler[df_teklifler["Teklif_ID"].astype(str) != str(secilen_teklif_id)]
-                df_teklifler.to_csv(FILE_TEKLIFLER, index=False, encoding='utf-8-sig')
-                st.success("Teklif başarıyla silindi!")
-                st.rerun()
+            st.markdown("#### ⚙️ Teklif İşlemleri & Güncelleme")
+            teklif_ids = df_teklifler["Teklif_ID"].astype(str).tolist()
+            secilen_teklif_id = st.selectbox("İşlem Yapılacak Teklif No:", teklif_ids, key="sel_std_tek")
+            
+            row_sel = df_teklifler[df_teklifler["Teklif_ID"].astype(str) == str(secilen_teklif_id)].iloc[0]
+            
+            col_op1, col_op2, col_op3 = st.columns(3)
+            with col_op1:
+                yeni_durum = st.selectbox("Onay Durumu:", ["Bekliyor", "Onaylandı", "Reddedildi"], index=["Bekliyor", "Onaylandı", "Reddedildi"].index(row_sel["Durum"]) if row_sel["Durum"] in ["Bekliyor", "Onaylandı", "Reddedildi"] else 0, key="std_dur")
+            with col_op2:
+                yeni_iletim = st.selectbox("İletim Durumu:", ["Gönderilmedi", "E-posta ile Gönderildi", "WhatsApp ile Gönderildi"], index=0 if row_sel["Iletim_Durumu"] not in ["Gönderilmedi", "E-posta ile Gönderildi", "WhatsApp ile Gönderildi"] else ["Gönderilmedi", "E-posta ile Gönderildi", "WhatsApp ile Gönderildi"].index(row_sel["Iletim_Durumu"]), key="std_ilet")
+            with col_op3:
+                yeni_odeme = st.selectbox("Ödeme Durumu:", ["Ödeme Bekleniyor", "Ödeme Alındı", "Ödeme Gecikti"], index=0 if row_sel["Odeme_Durumu"] not in ["Ödeme Bekleniyor", "Ödeme Alındı", "Ödeme Gecikti"] else ["Ödeme Bekleniyor", "Ödeme Alındı", "Ödeme Gecikti"].index(row_sel["Odeme_Durumu"]), key="std_odem")
+                
+            col_btn1, col_btn2 = st.columns([1, 1])
+            with col_btn1:
+                if st.button("Durumu Güncelle", use_container_width=True, key="std_up_btn"):
+                    df_teklifler.loc[df_teklifler["Teklif_ID"].astype(str) == str(secilen_teklif_id), "Durum"] = yeni_durum
+                    df_teklifler.loc[df_teklifler["Teklif_ID"].astype(str) == str(secilen_teklif_id), "Iletim_Durumu"] = yeni_iletim
+                    df_teklifler.loc[df_teklifler["Teklif_ID"].astype(str) == str(secilen_teklif_id), "Odeme_Durumu"] = yeni_odeme
+                    df_teklifler.to_csv(FILE_TEKLIFLER, index=False, encoding='utf-8-sig')
+                    st.success("Teklif durumu güncellendi!")
+                    st.rerun()
+            
+            with col_btn2:
+                st.markdown("<p style='color:#ef4444; font-weight:bold; margin-bottom: 2px; margin-top: -10px;'>⚠️ Tehlikeli Alan</p>", unsafe_allow_html=True)
+                confirm_sil = st.checkbox("Seçili teklifi silmeyi onaylıyorum.", key="confirm_delete_check")
+                if st.button("🗑️ Teklifi Kalıcı Olarak Sil", disabled=not confirm_sil, use_container_width=True, key="std_del_btn"):
+                    df_teklifler = df_teklifler[df_teklifler["Teklif_ID"].astype(str) != str(secilen_teklif_id)]
+                    df_teklifler.to_csv(FILE_TEKLIFLER, index=False, encoding='utf-8-sig')
+                    st.success("Teklif başarıyla silindi!")
+                    st.rerun()
+                    
+    with tab_p2:
+        if df_revizyon_teklifler.empty:
+            st.info("Henüz kaydedilmiş bir revizyon teklifi bulunmuyor.")
+        else:
+            st.dataframe(df_revizyon_teklifler.drop(columns=["Satirlar_JSON"], errors="ignore"), use_container_width=True)
+            
+            st.markdown("#### ⚙️ Revizyon Teklifi İşlemleri")
+            rev_ids = df_revizyon_teklifler["Teklif_ID"].astype(str).tolist()
+            secilen_rev_id = st.selectbox("İşlem Yapılacak Revizyon Teklif No:", rev_ids, key="sel_rev_tek")
+            
+            row_sel_rev = df_revizyon_teklifler[df_revizyon_teklifler["Teklif_ID"].astype(str) == str(secilen_rev_id)].iloc[0]
+            
+            col_rev_btn1, col_rev_btn2 = st.columns(2)
+            with col_rev_btn1:
+                try:
+                    import json
+                    parsed_rows = json.loads(row_sel_rev["Satirlar_JSON"])
+                    
+                    pdf_data_rev = {
+                        "bina_adi_adresi": row_sel_rev.get("Bina_Adi", ""),
+                        "bina_sorumlusu_tel": row_sel_rev.get("Bina_Sorumlusu", ""),
+                        "teklif_no": row_sel_rev.get("Teklif_ID", ""),
+                        "teklif_tarihi": row_sel_rev.get("Tarih", ""),
+                        "rapor_no": row_sel_rev.get("Rapor_No", ""),
+                        "rapor_tarihi": row_sel_rev.get("Rapor_Tarihi", ""),
+                        "seri_no": row_sel_rev.get("Seri_No", ""),
+                        "hazirlayan": row_sel_rev.get("Hazirlayan", ""),
+                        "odeme_sekli": row_sel_rev.get("Odeme_Sekli", ""),
+                        "not": row_sel_rev.get("Not", ""),
+                        "kdv_orani": row_sel_rev.get("KDV_Orani", 20),
+                        "kur": row_sel_rev.get("kur", active_rate)
+                    }
+                    
+                    pdf_bytes_rev_hist = generate_revizyon_pdf(pdf_data_rev, parsed_rows)
+                    
+                    def clean_name_sb2(t):
+                        if not t: return ""
+                        t = str(t)
+                        replacements = {'ı': 'i', 'İ': 'I', 'ş': 's', 'Ş': 'S', 'ğ': 'g', 'Ğ': 'G', 'ü': 'u', 'Ü': 'U', 'ö': 'o', 'Ö': 'O', 'ç': 'c', 'Ç': 'C'}
+                        for k, v in replacements.items(): t = t.replace(k, v)
+                        return t
+                        
+                    st.download_button(
+                        label="📥 Seçili Revizyon PDF Belgesini İndir",
+                        data=pdf_bytes_rev_hist,
+                        file_name=f"Revizyon_Teklif_{secilen_rev_id}_{clean_name_sb2(row_sel_rev.get('Bina_Adi',''))[:20]}.pdf",
+                        mime="application/pdf",
+                        use_container_width=True,
+                        key="btn_download_rev_hist"
+                    )
+                except Exception as json_err:
+                    st.error(f"Teklif detayları yüklenirken hata oluştu: {json_err}")
+            
+            with col_rev_btn2:
+                confirm_sil_rev = st.checkbox("Seçili revizyon teklifini silmeyi onaylıyorum.", key="confirm_delete_rev_check")
+                if st.button("🗑️ Revizyon Teklifini Sil", disabled=not confirm_sil_rev, use_container_width=True, key="rev_del_btn"):
+                    df_revizyon_teklifler = df_revizyon_teklifler[df_revizyon_teklifler["Teklif_ID"].astype(str) != str(secilen_rev_id)]
+                    df_revizyon_teklifler.to_csv(FILE_REVIZYON_TEKLIFLER, index=False, encoding='utf-8-sig')
+                    st.success("Revizyon teklifi başarıyla silindi!")
+                    st.rerun()
 
 # ========================================================
 # 3. MODÜL: SİSTEM AYARLARI & SAC FİYATLARI
