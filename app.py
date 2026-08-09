@@ -640,55 +640,64 @@ def generate_asansor_imalat_pdf(data, images):
     pdf.rect(10, 10, 190, 22) # Main header rect
     pdf.line(75, 10, 75, 32)
     
-    if os.path.exists("logo.png"):
-        pdf.image("logo.png", 12, 13, 58)
+    logo_path = "asansor_logo.png" if os.path.exists("asansor_logo.png") else ("logo.png" if os.path.exists("logo.png") else "")
+    if logo_path:
+        pdf.image(logo_path, 20, 14, 45)
     else:
         pdf.set_font("Helvetica", "B", 14)
         pdf.set_xy(12, 18)
         pdf.cell(58, 8, "AS43 GRUP", align="C")
         
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.set_xy(75, 15)
-    pdf.cell(70, 12, "ASANSOR IMALAT TEKLIF TALEP FORMU", align="C")
+    pdf.set_font("Helvetica", "B", 11)
+    pdf.set_xy(75, 18)
+    pdf.cell(70, 6, "KABIN URETIM IS EMRI", align="C")
     
+    # Sağ Bölüm Çizgileri
     pdf.line(145, 10, 145, 32)
     pdf.line(145, 15.5, 200, 15.5)
     pdf.line(145, 21, 200, 21)
     pdf.line(145, 26.5, 200, 26.5)
-    pdf.line(175, 10, 175, 21)
-    pdf.line(175, 26.5, 175, 32)
+    pdf.line(175, 10, 175, 21) # Row 1 dikey çizgi
     
-    pdf.set_font("Helvetica", "B", 6)
-    pdf.set_xy(146, 11)
-    pdf.cell(28, 4, "DOKUMAN NO")
-    pdf.set_xy(176, 11)
-    pdf.cell(24, 4, "REVIZYON NO")
-    pdf.set_font("Helvetica", "", 7)
-    pdf.set_xy(163, 11)
-    pdf.cell(10, 4, "AS43-FRM-026")
-    pdf.set_xy(193, 11)
-    pdf.cell(10, 4, "1")
+    # Satır 1 - Sol (Döküman No)
+    pdf.set_font("Helvetica", "B", 5.5)
+    pdf.set_xy(146, 10.5)
+    pdf.cell(28, 2.5, "DOKUMAN NO:", align="L")
+    pdf.set_font("Helvetica", "", 6.5)
+    pdf.set_xy(146, 12.8)
+    pdf.cell(28, 2.5, "AS43-FRM-026", align="L")
     
-    pdf.set_font("Helvetica", "B", 6)
-    pdf.set_xy(146, 16.5)
-    pdf.cell(28, 4, "YAYIN TARIHI")
-    pdf.set_font("Helvetica", "", 7)
-    pdf.set_xy(163, 16.5)
-    pdf.cell(10, 4, "15.12.2022")
+    # Satır 1 - Sağ (Revizyon No)
+    pdf.set_font("Helvetica", "B", 5.5)
+    pdf.set_xy(176, 10.5)
+    pdf.cell(23, 2.5, "REVIZYON NO:", align="L")
+    pdf.set_font("Helvetica", "", 6.5)
+    pdf.set_xy(176, 12.8)
+    pdf.cell(23, 2.5, "1", align="L")
     
-    pdf.set_font("Helvetica", "B", 6)
-    pdf.set_xy(146, 22)
-    pdf.cell(50, 4, "REVIZYON TARIHI")
-    pdf.set_font("Helvetica", "", 7)
-    pdf.set_xy(170, 22)
-    pdf.cell(20, 4, "01.06.2023")
+    # Satır 2 - Yayın Tarihi
+    pdf.set_font("Helvetica", "B", 5.5)
+    pdf.set_xy(146, 16)
+    pdf.cell(52, 2.5, "YAYIN TARIHI:", align="L")
+    pdf.set_font("Helvetica", "", 6.5)
+    pdf.set_xy(146, 18.2)
+    pdf.cell(52, 2.5, "15.12.2022", align="L")
     
-    pdf.set_font("Helvetica", "B", 6)
-    pdf.set_xy(146, 27.5)
-    pdf.cell(28, 4, "SAYFA NO")
-    pdf.set_font("Helvetica", "", 7)
-    pdf.set_xy(176, 27.5)
-    pdf.cell(24, 4, "1 / 1")
+    # Satır 3 - Revizyon Tarihi
+    pdf.set_font("Helvetica", "B", 5.5)
+    pdf.set_xy(146, 21.5)
+    pdf.cell(52, 2.5, "REVIZYON TARIHI:", align="L")
+    pdf.set_font("Helvetica", "", 6.5)
+    pdf.set_xy(146, 23.7)
+    pdf.cell(52, 2.5, "01.06.2023", align="L")
+    
+    # Satır 4 - Sayfa No
+    pdf.set_font("Helvetica", "B", 5.5)
+    pdf.set_xy(146, 27)
+    pdf.cell(52, 2.5, "SAYFA NO:", align="L")
+    pdf.set_font("Helvetica", "", 6.5)
+    pdf.set_xy(146, 29.2)
+    pdf.cell(52, 2.5, "1 / 1", align="L")
     
     # 2. IMALAT TEKLIF TALEP FORMU HEADER BAR
     pdf.set_fill_color(245, 158, 11) # Orange Header
@@ -696,26 +705,22 @@ def generate_asansor_imalat_pdf(data, images):
     pdf.set_font("Helvetica", "B", 8)
     pdf.set_text_color(255, 255, 255)
     pdf.set_xy(10, 32)
-    pdf.cell(190, 5, "IMALAT TEKLIF TALEP FORMU", align="C")
+    pdf.cell(190, 5, "KABIN URETIM IS EMRI", align="C")
     pdf.set_text_color(0, 0, 0)
     pdf.rect(10, 32, 190, 5)
     
-    # 3. FIRMA / REFERANS / SIPARIS NO
+    # 3. FIRMA / SIPARIS NO (Referans kaldırıldı)
     pdf.rect(10, 37, 190, 12)
     pdf.line(100, 37, 100, 49)
     pdf.set_font("Helvetica", "B", 7)
-    pdf.set_xy(12, 38)
+    pdf.set_xy(12, 39)
     pdf.cell(20, 4, "Firma:")
-    pdf.set_xy(12, 41)
-    pdf.cell(20, 4, "Referans:")
     pdf.set_xy(12, 44)
     pdf.cell(20, 4, "Siparis No:")
     
     pdf.set_font("Helvetica", "", 7)
-    pdf.set_xy(35, 38)
+    pdf.set_xy(35, 39)
     pdf.cell(60, 4, clean(data.get("firma", "")))
-    pdf.set_xy(35, 41)
-    pdf.cell(60, 4, clean(data.get("referans", "")))
     pdf.set_xy(35, 44)
     pdf.cell(60, 4, clean(data.get("siparis_no", "")))
     
@@ -939,15 +944,11 @@ def generate_asansor_imalat_pdf(data, images):
     pdf.set_xy(107, 184)
     pdf.cell(45, 3, "Kat Kapi Adedi:")
     pdf.set_xy(107, 187)
-    pdf.cell(45, 3, "Model:")
-    pdf.set_xy(107, 190)
     pdf.cell(45, 3, "Yon 1:")
     pdf.set_font("Helvetica", "", 6.5)
     pdf.set_xy(152, 184)
     pdf.cell(45, 3, clean(data.get("kat_kapi_adedi", "")))
     pdf.set_xy(152, 187)
-    pdf.cell(45, 3, clean(data.get("kat_kapi_model", "")))
-    pdf.set_xy(152, 190)
     pdf.cell(45, 3, clean(data.get("kapi_yon", "")))
     
     pdf.set_font("Helvetica", "B", 6.5)
@@ -997,16 +998,7 @@ def generate_asansor_imalat_pdf(data, images):
     pdf.set_xy(57, 212)
     pdf.cell(45, 3, clean(data.get("pano_guc", "")))
     
-    pdf.set_font("Helvetica", "B", 6.5)
-    pdf.set_xy(107, 209)
-    pdf.cell(45, 3, "Tipi:")
-    pdf.set_xy(107, 212)
-    pdf.cell(45, 3, "Surucu:")
-    pdf.set_font("Helvetica", "", 6.5)
-    pdf.set_xy(152, 209)
-    pdf.cell(45, 3, clean(data.get("pano_tipi", "")))
-    pdf.set_xy(152, 212)
-    pdf.cell(45, 3, clean(data.get("pano_surucu", "")))
+    # Pano Tipi ve Surucu imalattan kaldırıldı
     
     pdf.set_font("Helvetica", "B", 6.5)
     pdf.set_xy(12, 216.5)
@@ -1069,49 +1061,7 @@ def generate_asansor_imalat_pdf(data, images):
     pdf.set_font("Helvetica", "B", 7)
     pdf.cell(80, 4, "**Imalata Engel Durum Tespit Edilmemistir.**", align="C")
     
-    # 12. PLANLANAN IMALAT TESLIM TARIHLERI
-    pdf.set_fill_color(245, 158, 11)
-    pdf.rect(10, 253, 190, 5, 'F')
-    pdf.rect(10, 253, 190, 5)
-    pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Helvetica", "B", 8)
-    pdf.set_xy(10, 253)
-    pdf.cell(190, 5, "Planlanan Imalat Teslim Tarihleri", align="C")
-    pdf.set_text_color(0, 0, 0)
-    
-    pdf.rect(10, 258, 190, 5)
-    pdf.line(55, 258, 55, 263)
-    pdf.line(110, 258, 110, 263)
-    pdf.set_font("Helvetica", "B", 7)
-    pdf.set_xy(10, 258)
-    pdf.cell(45, 5, "Urunler", align="C")
-    pdf.set_xy(55, 258)
-    pdf.cell(55, 5, "Teslim Tarihi", align="C")
-    pdf.set_xy(110, 258)
-    pdf.cell(90, 5, "Aciklama", align="C")
-    
-    pdf.rect(10, 263, 190, 24)
-    pdf.line(55, 263, 55, 287)
-    pdf.line(110, 263, 110, 287)
-    pdf.line(10, 269, 200, 269)
-    pdf.line(10, 275, 200, 275)
-    pdf.line(10, 281, 200, 281)
-    
-    deliveries = [
-        ("Kabin(ler)", data.get("tarih_kabin", ""), data.get("desc_kabin", "")),
-        ("Sase ve Pudreller", data.get("tarih_sase", ""), data.get("desc_sase", "")),
-        ("Kapilar", data.get("tarih_kapilar", ""), data.get("desc_kapilar", "")),
-        ("Pano(lar)", data.get("tarih_pano", ""), data.get("desc_pano", ""))
-    ]
-    pdf.set_font("Helvetica", "", 7)
-    for idx, (prod, t_date, desc) in enumerate(deliveries):
-        y_pos = 264 + (idx * 6)
-        pdf.set_xy(12, y_pos)
-        pdf.cell(40, 4, prod)
-        pdf.set_xy(57, y_pos)
-        pdf.cell(50, 4, str(t_date))
-        pdf.set_xy(112, y_pos)
-        pdf.cell(85, 4, desc)
+    # Planlanan Imalat Teslim Tarihleri imalattan kaldirildi
         
     out = pdf.output(dest='S')
     if isinstance(out, str):
@@ -1450,7 +1400,7 @@ secilen_modul = st.sidebar.radio(
     "Görüntülenecek Modül:",
     [
         "✍️ Akıllı Teklif Sihirbazı",
-        "🛗 Asansör İmalat Teklif Formu",
+        "🛗 Kabin Üretim İş Emri",
         "📋 Geçmiş Teklifler & Takip",
         "⚙️ Sistem Ayarları & Sac Fiyatları",
         "📦 Stok Yönetimi",
@@ -1788,17 +1738,17 @@ if secilen_modul == "✍️ Akıllı Teklif Sihirbazı":
 # ========================================================
 # 1B. MODÜL: ASANSÖR İMALAT TEKLİF FORMU
 # ========================================================
-elif secilen_modul == "🛗 Asansör İmalat Teklif Formu":
-    st.markdown("<div class='main-title'>Asansör İmalat Teklif & Teknik Detay Formu</div>", unsafe_allow_html=True)
-    st.markdown("<div class='main-subtitle'>Teknik Özellikler, Ölçüler ve Resimli Detay Kartı Hazırlama</div>", unsafe_allow_html=True)
+elif secilen_modul == "🛗 Kabin Üretim İş Emri":
+    st.markdown("<div class='main-title'>Kabin Üretim İş Emri Formu</div>", unsafe_allow_html=True)
+    st.markdown("<div class='main-subtitle'>Üretim Detayları, Ölçüler ve Kabin İş Emri Hazırlama Modülü</div>", unsafe_allow_html=True)
     
     col_e1, col_e2 = st.columns(2)
     
     with col_e1:
         st.subheader("📋 Genel ve Kabin Özellikleri")
         firma = st.text_input("Firma / Müşteri Adı:", value="AS 43 ASANSÖR")
-        referans = st.text_input("Referans (örn: HİDROLİK ÇARPMA):", value="HİDROLİK ÇARPMA")
-        siparis_no = st.text_input("Sipariş No (örn: YI2202500003058):", value="YI2202500003058")
+        default_siparis_no = f"AS43-{datetime.datetime.now().year}-{len(df_teklifler)+1:04d}"
+        siparis_no = st.text_input("Sipariş No:", value=default_siparis_no)
         teklif_no_form = st.text_input("Teklif / Form Referans No:", value="2025/42")
         
         st.markdown("---")
@@ -1838,7 +1788,6 @@ elif secilen_modul == "🛗 Asansör İmalat Teklif Formu":
         kabin_kapi_adedi = st.text_input("Kabin Kapı Adedi (örn: TEK GİRİŞ):", value="TEK GİRİŞ")
         kapi_model = st.text_input("Kapı Modeli (Kabin):", value="ÇARPMA")
         kat_kapi_adedi = st.text_input("Kat Kapı Adedi:", value="YOK")
-        kat_kapi_model = st.text_input("Kat Kapı Modeli:", value="YOK")
         kapi_yon = st.text_input("Kapı Yönü:", value="ÇARPMA")
         kapi_kaplama = st.text_input("Kapı Kaplama:", value="YOK")
         kasa_kaplama = st.text_input("Kasa Kaplama:", value="YOK")
@@ -1848,30 +1797,16 @@ elif secilen_modul == "🛗 Asansör İmalat Teklif Formu":
         st.markdown("---")
         pano_adet = st.text_input("Pano Adet:", value="1")
         pano_guc = st.text_input("Pano Güç:", value="Standart")
-        pano_tipi = st.text_input("Pano Tipi:", value="YOK")
-        pano_surucu = st.text_input("Pano Sürücü:", value="YOK")
         pano_kart = st.text_input("Kumanda Kartı:", value="YOK")
         pano_salt = st.text_input("Şalt Malzeme:", value="YOK")
         pano_konum = st.text_input("Konum Yeri:", value="YOK")
         pano_not = st.text_input("Pano Notu:", value="YOK")
         
         st.markdown("---")
-        st.subheader("📝 İmzalar ve Teslimat")
+        st.subheader("📝 İmzalar")
         musteri_temsilcisi = st.text_input("Müşteri Temsilcisi Adı Soyadı:", value=st.session_state.get("username", "Ahmet Bey"))
         imalat_muduru = st.text_input("İmalat Müdürü Adı Soyadı:", value="Mehmet Usta")
         
-        col_t1, col_t2 = st.columns(2)
-        with col_t1:
-            tarih_kabin = st.text_input("Kabin Teslim Tarihi:", value="-")
-            tarih_sase = st.text_input("Şase Teslim Tarihi:", value="-")
-            tarih_kapilar = st.text_input("Kapılar Teslim Tarihi:", value="-")
-            tarih_pano = st.text_input("Pano Teslim Tarihi:", value="-")
-        with col_t2:
-            desc_kabin = st.text_input("Kabin Açıklama:", value="-")
-            desc_sase = st.text_input("Şase Açıklama:", value="-")
-            desc_kapilar = st.text_input("Kapılar Açıklama:", value="-")
-            desc_pano = st.text_input("Pano Açıklama:", value="-")
-            
         genel_not = st.text_area("Özel Form Notu (Ortada Görünen):", value="HİDROLİK ASANSÖR SADECE KABİN KOVASI YAPILACAKTIR. 150 CM GENİŞLİK 85 CM DERİNLİK OLACAKTIR.")
 
     st.markdown("---")
@@ -1911,7 +1846,7 @@ elif secilen_modul == "🛗 Asansör İmalat Teklif Formu":
         
         pdf_data = {
             "firma": firma,
-            "referans": referans,
+            "referans": "",
             "siparis_no": siparis_no,
             "teklif_no": teklif_no_form,
             "kapasite": kapasite,
@@ -1949,7 +1884,7 @@ elif secilen_modul == "🛗 Asansör İmalat Teklif Formu":
             "kabin_kapi_adedi": kabin_kapi_adedi,
             "kapi_model": kapi_model,
             "kat_kapi_adedi": kat_kapi_adedi,
-            "kat_kapi_model": kat_kapi_model,
+            "kat_kapi_model": "",
             "kapi_yon": kapi_yon,
             "kapi_kaplama": kapi_kaplama,
             "kasa_kaplama": kasa_kaplama,
@@ -1957,22 +1892,22 @@ elif secilen_modul == "🛗 Asansör İmalat Teklif Formu":
             "kapi_not": kapi_not,
             "pano_adet": pano_adet,
             "pano_guc": pano_guc,
-            "pano_tipi": pano_tipi,
-            "pano_surucu": pano_surucu,
+            "pano_tipi": "",
+            "pano_surucu": "",
             "pano_kart": pano_kart,
             "pano_salt": pano_salt,
             "pano_konum": pano_konum,
             "pano_not": pano_not,
             "musteri_temsilcisi": musteri_temsilcisi,
             "imalat_muduru": imalat_muduru,
-            "tarih_kabin": tarih_kabin,
-            "tarih_sase": tarih_sase,
-            "tarih_kapilar": tarih_kapilar,
-            "tarih_pano": tarih_pano,
-            "desc_kabin": desc_kabin,
-            "desc_sase": desc_sase,
-            "desc_kapilar": desc_kapilar,
-            "desc_pano": desc_pano
+            "tarih_kabin": "",
+            "tarih_sase": "",
+            "tarih_kapilar": "",
+            "tarih_pano": "",
+            "desc_kabin": "",
+            "desc_sase": "",
+            "desc_kapilar": "",
+            "desc_pano": ""
         }
         
         try:
