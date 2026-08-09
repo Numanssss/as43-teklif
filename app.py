@@ -431,7 +431,7 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
     pdf.set_fill_color(255, 251, 240) # Light cream fill
     
     pdf.cell(85, 5.5, "   Hammadde Maliyeti", 1, 0, 'L', fill=True)
-    pdf.cell(50, 5.5, f"{net_agirlik:.1f} kg", 1, 0, 'C', fill=True)
+    pdf.cell(50, 5.5, "", 1, 0, 'C', fill=True)
     pdf.cell(55, 5.5, f"{hammadde_maliyeti_eur:.2f} EUR  ", 1, 1, 'R', fill=True)
     
     pdf.cell(85, 5.5, "   Lazer Kesim Maliyeti", 1, 0, 'L', fill=False)
@@ -724,6 +724,39 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
     )
     pdf.set_x(15)
     pdf.multi_cell(180, 4.5, clean(warranty_text))
+    
+    # EK-1 Kaşe ve İmza Onay Alanı
+    pdf.ln(10)
+    pdf.set_font('Helvetica', 'B', 8.5)
+    pdf.set_text_color(245, 158, 11)
+    pdf.set_x(15)
+    pdf.cell(0, 5, "EK-1 SORUMLULUK ONAY ALANI", ln=True)
+    pdf.set_draw_color(245, 158, 11)
+    pdf.line(15, pdf.get_y(), 195, pdf.get_y())
+    pdf.ln(2.5)
+    
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font('Helvetica', 'B', 8)
+    y_sig_p2 = pdf.get_y()
+    
+    pdf.set_xy(15, y_sig_p2)
+    pdf.cell(85, 4, "AS43 GRUP LAZER & METAL", ln=True, align='C')
+    pdf.set_x(15)
+    pdf.set_font('Helvetica', '', 7)
+    pdf.cell(85, 3.5, "(Yuklenici Kase & Yetkili Imza)", ln=True, align='C')
+    pdf.ln(6)
+    pdf.set_x(15)
+    pdf.cell(85, 3.5, "____________________________", ln=True, align='C')
+    
+    pdf.set_xy(110, y_sig_p2)
+    pdf.set_font('Helvetica', 'B', 8)
+    pdf.cell(85, 4, clean(musteri_adi), ln=True, align='C')
+    pdf.set_xy(110, pdf.get_y())
+    pdf.set_font('Helvetica', '', 7)
+    pdf.cell(85, 3.5, "(Alici Kase & Yetkili Imza)", ln=True, align='C')
+    pdf.ln(6)
+    pdf.set_xy(110, pdf.get_y())
+    pdf.cell(85, 3.5, "____________________________", ln=True, align='C')
     
     out = pdf.output(dest='S')
     if isinstance(out, str):
@@ -1254,6 +1287,39 @@ def generate_asansor_imalat_pdf(data, images):
     )
     pdf.set_x(15)
     pdf.multi_cell(180, 4.5, clean(warranty_text))
+    
+    # EK-1 Kaşe ve İmza Onay Alanı
+    pdf.ln(10)
+    pdf.set_font('Helvetica', 'B', 8.5)
+    pdf.set_text_color(245, 158, 11)
+    pdf.set_x(15)
+    pdf.cell(0, 5, "EK-1 SORUMLULUK ONAY ALANI", ln=True)
+    pdf.set_draw_color(245, 158, 11)
+    pdf.line(15, pdf.get_y(), 195, pdf.get_y())
+    pdf.ln(2.5)
+    
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font('Helvetica', 'B', 8)
+    y_sig_p2 = pdf.get_y()
+    
+    pdf.set_xy(15, y_sig_p2)
+    pdf.cell(85, 4, "AS43 GRUP LAZER & METAL", ln=True, align='C')
+    pdf.set_x(15)
+    pdf.set_font('Helvetica', '', 7)
+    pdf.cell(85, 3.5, "(Yuklenici Kase & Yetkili Imza)", ln=True, align='C')
+    pdf.ln(6)
+    pdf.set_x(15)
+    pdf.cell(85, 3.5, "____________________________", ln=True, align='C')
+    
+    pdf.set_xy(110, y_sig_p2)
+    pdf.set_font('Helvetica', 'B', 8)
+    pdf.cell(85, 4, clean(data.get("firma", "Isveren")), ln=True, align='C')
+    pdf.set_xy(110, pdf.get_y())
+    pdf.set_font('Helvetica', '', 7)
+    pdf.cell(85, 3.5, "(Isveren Kase & Yetkili Imza)", ln=True, align='C')
+    pdf.ln(6)
+    pdf.set_xy(110, pdf.get_y())
+    pdf.cell(85, 3.5, "____________________________", ln=True, align='C')
     
     out = pdf.output(dest='S')
     if isinstance(out, str):
