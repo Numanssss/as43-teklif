@@ -62,6 +62,58 @@ def get_transparent_logo_base64():
         except Exception:
             return None
 
+# --- PDF İÇİN LOGO ŞEFFAFLAŞTIRAN VE RENK DÜZELTEN YARDIMCI FONKSİYON ---
+def get_processed_logo_path():
+    logo_path = "asansor_logo.png" if os.path.exists("asansor_logo.png") else ("logo.png" if os.path.exists("logo.png") else "")
+    if not logo_path:
+        return None
+    try:
+        img = Image.open(logo_path).convert("RGBA")
+        datas = img.getdata()
+        new_data = []
+        for item in datas:
+            # 1. Transparent pixels
+            if len(item) == 4 and item[3] < 50:
+                new_data.append((255, 255, 255, 0))
+            # 2. Dark blue background
+            elif item[0] < 35 and item[1] < 45 and item[2] < 65:
+                new_data.append((255, 255, 255, 0))
+            # 3. White text -> black/dark slate
+            elif item[0] > 200 and item[1] > 200 and item[2] > 200:
+                new_data.append((15, 23, 42, 255))
+            else:
+                new_data.append(item)
+        img.putdata(new_data)
+        
+        # Save to temp file
+        temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".png")
+        img.save(temp_file.name, format="PNG")
+        return temp_file.name
+    except Exception:
+        return logo_path
+
+def get_next_siparis_no(df_is_emirleri):
+    current_year = datetime.datetime.now().year
+    prefix = f"AS43-{current_year}-"
+    # Find matching siparis_no in the dataframe
+    if df_is_emirleri.empty or "Siparis_No" not in df_is_emirleri.columns:
+        return f"{prefix}0001"
+    matching = df_is_emirleri[df_is_emirleri["Siparis_No"].astype(str).str.startswith(prefix)]
+    if not matching.empty:
+        max_seq = 0
+        for val in matching["Siparis_No"].astype(str):
+            try:
+                seq_str = val.split(prefix)[-1]
+                seq_val = int(seq_str)
+                if seq_val > max_seq:
+                    max_seq = seq_val
+            except Exception:
+                pass
+        next_seq = max_seq + 1
+    else:
+        next_seq = 1
+    return f"{prefix}{next_seq:04d}"
+
 # --- KURUMSAL BRANDING & PREMIUM CSS (Soft Light Theme) ---
 st.markdown("""
     <style>
@@ -244,6 +296,7 @@ FILE_GIDERLER = "metal_giderler.csv"
 FILE_GELIRLER = "metal_gelirler.csv"
 FILE_SAC_FIYATLARI = "sac_fiyatlari.csv"
 FILE_TEKLIFLER = "teklifler.csv"
+FILE_IS_EMIRLERI = "is_emirleri.csv"
 
 def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_kalinligi, net_agirlik, fire_orani, hammadde_maliyeti_eur, lazer_suresi, lazer_maliyeti_eur, bukum_suresi, bukum_maliyeti_eur, iscilik_suresi, iscilik_maliyeti_eur, sabit_gider_payi, sabit_gider_maliyeti_eur, toplam_maliyet_eur, liste_fiyati_eur, liste_fiyati_try, active_rate, iskonto_orani, iskonto_tutari_eur, kdv_orani, kdv_tutari_eur, genel_toplam_eur, detay_data=None, images_paths=None):
     from fpdf import FPDF
@@ -251,7 +304,7 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
     class PDF(FPDF):
         def header(self):
             # One-page unified header
-            logo_path = "asansor_logo.png" if os.path.exists("asansor_logo.png") else ("logo.png" if os.path.exists("logo.png") else "")
+            logo_path = get_processed_logo_path()
             if logo_path:
                 self.image(logo_path, 10, 6, 35, 13)
             else:
@@ -378,15 +431,15 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
     pdf.cell(50, 5.5, f"{net_agirlik:.1f} kg", 1, 0, 'C', fill=True)
     pdf.cell(55, 5.5, f"{hammadde_maliyeti_eur:.2f} EUR  ", 1, 1, 'R', fill=True)
     
-    pdf.cell(85, 5.5, "   Lazer Kesim Maliyeti (Birim Dk)", 1, 0, 'L', fill=False)
+    pdf.cell(85, 5.5, "   Lazer Kesim Maliyeti", 1, 0, 'L', fill=False)
     pdf.cell(50, 5.5, f"{lazer_suresi:.1f} dk", 1, 0, 'C', fill=False)
     pdf.cell(55, 5.5, f"{lazer_maliyeti_eur:.2f} EUR  ", 1, 1, 'R', fill=False)
     
-    pdf.cell(85, 5.5, "   Bukum Maliyeti (Birim Dk)", 1, 0, 'L', fill=True)
+    pdf.cell(85, 5.5, "   Bukum Maliyeti", 1, 0, 'L', fill=True)
     pdf.cell(50, 5.5, f"{bukum_suresi:.1f} dk", 1, 0, 'C', fill=True)
     pdf.cell(55, 5.5, f"{bukum_maliyeti_eur:.2f} EUR  ", 1, 1, 'R', fill=True)
     
-    pdf.cell(85, 5.5, "   Iscilik & Montaj Maliyeti (Birim Dk)", 1, 0, 'L', fill=False)
+    pdf.cell(85, 5.5, "   Iscilik & Montaj Maliyeti", 1, 0, 'L', fill=False)
     pdf.cell(50, 5.5, f"{iscilik_suresi:.1f} dk", 1, 0, 'C', fill=False)
     pdf.cell(55, 5.5, f"{iscilik_maliyeti_eur:.2f} EUR  ", 1, 1, 'R', fill=False)
     
@@ -601,6 +654,69 @@ def generate_pdf(teklif_no, hazirlayan, musteri_adi, sablon, secilen_sac, sac_ka
     pdf.set_xy(110, pdf.get_y())
     pdf.cell(80, 3.5, "____________________________", ln=True, align='C')
     
+    # --- PAGE 2: GENEL SARTLAR & ISVEREN SORUMLULUKLARI ---
+    pdf.add_page()
+    pdf.set_margins(15, 15, 15)
+    pdf.set_xy(15, 15)
+    
+    # Header box on Page 2
+    pdf.set_draw_color(0, 0, 0)
+    pdf.rect(15, 15, 180, 15)
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.cell(180, 15, "EK-1: GENEL SARTLAR VE ISVEREN SORUMLULUKLARI", 0, 1, "C")
+    pdf.ln(5)
+    
+    # Section 1: Montaj Öncesi İşverene Ait İşler
+    pdf.set_fill_color(245, 158, 11)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.cell(180, 6, "  1. MONTAJ ONCESI ISVERENE AIT ISLER (Karsi Tarafin Yapmasi Gerekenler)", 0, 1, "L", fill=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.ln(2)
+    
+    items = [
+        "1. Asansor kuyu icerisinde yapilmasi gereken siva, alci, iskele ve boya isleri.",
+        "2. Asansor kapi kenarlarinin tamirat, boya ve kaplama islemleri.",
+        "3. Kumanda panosunun yanina 380V besleme enerjisinin getirilmesi.",
+        "4. Kuyu dibi temizligi, kuyu dibi merdiveni ve kuyu bolunmesi profillerinin saglamlastirilmasi.",
+        "5. Montaji biten tesislerin, teslim/gecici kabul tarihine kadar korunmasi isverene aittir."
+    ]
+    for item in items:
+        pdf.multi_cell(180, 4.5, clean(item))
+    pdf.ln(4)
+    
+    # Section 2: Emniyet ile İlgili Hususlar
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.cell(180, 6, "  2. EMNIYET ILE ILGILI HUSUSLAR", 0, 1, "L", fill=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.ln(2)
+    
+    safety_text = (
+        "ISVEREN, is ve isci guvenligi ile ilgili bilumum gorevleri yapmakla yukumludur. "
+        "Calisma Bakanligi'nin is guvenligi talimatlari geregi saniyede alinmasi gereken "
+        "tedbirlerin korunmasi ve uygulanmasi isverenin sorumlulugundadir."
+    )
+    pdf.multi_cell(180, 4.5, clean(safety_text))
+    pdf.ln(4)
+    
+    # Section 3: Bakım ve Garanti Süresi
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.cell(180, 6, "  3. BAKIM VE GARANTI SURESI", 0, 1, "L", fill=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.ln(2)
+    
+    warranty_text = (
+        "Teslim edilen tum ekipmanlar malzeme, iscilik ve montaj hatalarina karsi gecici kabulden itibaren "
+        "36 (Otuz alti) ay sureyle garanti kapsamindadir. Garanti suresinin gecerli kalabilmesi icin "
+        "bedeli mukabili bakim anlasmasinin asansoru monte eden yetkili firma ile yapilmis olmasi sarttir."
+    )
+    pdf.multi_cell(180, 4.5, clean(warranty_text))
+    
     out = pdf.output(dest='S')
     if isinstance(out, str):
         return out.encode('latin1')
@@ -640,7 +756,7 @@ def generate_asansor_imalat_pdf(data, images):
     pdf.rect(10, 10, 190, 22) # Main header rect
     pdf.line(75, 10, 75, 32)
     
-    logo_path = "asansor_logo.png" if os.path.exists("asansor_logo.png") else ("logo.png" if os.path.exists("logo.png") else "")
+    logo_path = get_processed_logo_path()
     if logo_path:
         pdf.image(logo_path, 20, 14, 45)
     else:
@@ -1063,6 +1179,69 @@ def generate_asansor_imalat_pdf(data, images):
     
     # Planlanan Imalat Teslim Tarihleri imalattan kaldirildi
         
+    # --- PAGE 2: GENEL SARTLAR & ISVEREN SORUMLULUKLARI ---
+    pdf.add_page()
+    pdf.set_margins(15, 15, 15)
+    pdf.set_xy(15, 15)
+    
+    # Header box on Page 2
+    pdf.set_draw_color(0, 0, 0)
+    pdf.rect(15, 15, 180, 15)
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.cell(180, 15, "EK-1: GENEL SARTLAR VE ISVEREN SORUMLULUKLARI", 0, 1, "C")
+    pdf.ln(5)
+    
+    # Section 1: Montaj Öncesi İşverene Ait İşler
+    pdf.set_fill_color(245, 158, 11)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.cell(180, 6, "  1. MONTAJ ONCESI ISVERENE AIT ISLER (Karsi Tarafin Yapmasi Gerekenler)", 0, 1, "L", fill=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.ln(2)
+    
+    items = [
+        "1. Asansor kuyu icerisinde yapilmasi gereken siva, alci, iskele and boya isleri.",
+        "2. Asansor kapi kenarlarinin tamirat, boya and kaplama islemleri.",
+        "3. Kumanda panosunun yanina 380V besleme enerjisinin getirilmesi.",
+        "4. Kuyu dibi temizligi, kuyu dibi merdiveni and kuyu bolunmesi profillerinin saglamlastirilmasi.",
+        "5. Montaji biten tesislerin, teslim/gecici kabul tarihine kadar korunmasi isverene aittir."
+    ]
+    for item in items:
+        pdf.multi_cell(180, 4.5, clean(item))
+    pdf.ln(4)
+    
+    # Section 2: Emniyet ile İlgili Hususlar
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.cell(180, 6, "  2. EMNIYET ILE ILGILI HUSUSLAR", 0, 1, "L", fill=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.ln(2)
+    
+    safety_text = (
+        "ISVEREN, is ve isci guvenligi ile ilgili bilumum gorevleri yapmakla yukumludur. "
+        "Calisma Bakanligi'nin is guvenligi talimatlari geregi saniyede alinmasi gereken "
+        "tedbirlerin korunmasi and uygulanmasi isverenin sorumlulugundadir."
+    )
+    pdf.multi_cell(180, 4.5, clean(safety_text))
+    pdf.ln(4)
+    
+    # Section 3: Bakım ve Garanti Süresi
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 9)
+    pdf.cell(180, 6, "  3. BAKIM VE GARANTI SURESI", 0, 1, "L", fill=True)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.ln(2)
+    
+    warranty_text = (
+        "Teslim edilen tum ekipmanlar malzeme, iscilik and montaj hatalarina karsi gecici kabulden itibaren "
+        "36 (Otuz alti) ay sureyle garanti kapsamindadir. Garanti suresinin gecerli kalabilmesi icin "
+        "bedeli mukabili bakim anlasmasinin asansoru monte eden yetkili firma ile yapilmis olmasi sarttir."
+    )
+    pdf.multi_cell(180, 4.5, clean(warranty_text))
+    
     out = pdf.output(dest='S')
     if isinstance(out, str):
         return out.encode('latin1')
@@ -1119,6 +1298,12 @@ def init_databases():
         ])
         df_teklif_template.to_csv(FILE_TEKLIFLER, index=False, encoding='utf-8-sig')
 
+    if not os.path.exists(FILE_IS_EMIRLERI):
+        df_is_emri_template = pd.DataFrame(columns=[
+            "Siparis_No", "Tarih", "Musteri", "Form_Ref_No", "Hazirlayan"
+        ])
+        df_is_emri_template.to_csv(FILE_IS_EMIRLERI, index=False, encoding='utf-8-sig')
+
 init_databases()
 
 try:
@@ -1137,6 +1322,7 @@ try:
 
     df_sac_fiyatlari = pd.read_csv(FILE_SAC_FIYATLARI, encoding='utf-8-sig').dropna(how='all')
     df_teklifler = pd.read_csv(FILE_TEKLIFLER, encoding='utf-8-sig').dropna(how='all')
+    df_is_emirleri = pd.read_csv(FILE_IS_EMIRLERI, encoding='utf-8-sig').dropna(how='all')
 except Exception as e:
     st.error(f"Veritabanı yükleme hatası: {e}")
     st.stop()
@@ -1747,7 +1933,7 @@ elif secilen_modul == "🛗 Kabin Üretim İş Emri":
     with col_e1:
         st.subheader("📋 Genel ve Kabin Özellikleri")
         firma = st.text_input("Firma / Müşteri Adı:", value="AS 43 ASANSÖR")
-        default_siparis_no = f"AS43-{datetime.datetime.now().year}-{len(df_teklifler)+1:04d}"
+        default_siparis_no = get_next_siparis_no(df_is_emirleri)
         siparis_no = st.text_input("Sipariş No:", value=default_siparis_no)
         teklif_no_form = st.text_input("Teklif / Form Referans No:", value="2025/42")
         
@@ -1831,7 +2017,7 @@ elif secilen_modul == "🛗 Kabin Üretim İş Emri":
         dim_kuyu = st.text_input("Kuyu Ölçü Bilgisi (Kuyu Genişlik x Derinlik):", value="170 X 124 cm", key="in_dim_kuyu")
 
     st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("💾 İmalat Teklif Belgesi (PDF) Oluştur", use_container_width=True):
+    if st.button("💾 Kabin İş Emri (PDF) Oluştur", use_container_width=True):
         images_paths = {}
         for k, f in [("taban", file_taban), ("kabin", file_kabin), ("tavan", file_tavan), ("kuyu", file_kuyu)]:
             if f:
@@ -1912,7 +2098,25 @@ elif secilen_modul == "🛗 Kabin Üretim İş Emri":
         
         try:
             pdf_bytes_imalat = generate_asansor_imalat_pdf(pdf_data, images_paths)
-            st.success("İmalat teklif formu başarıyla hazırlandı!")
+            
+            # Save to is_emirleri.csv
+            try:
+                # Check if this Siparis_No already exists to prevent duplicate entries on double clicks
+                if df_is_emirleri.empty or siparis_no not in df_is_emirleri["Siparis_No"].astype(str).values:
+                    yeni_is_emri = {
+                        "Siparis_No": siparis_no,
+                        "Tarih": datetime.date.today().strftime('%Y-%m-%d'),
+                        "Musteri": firma,
+                        "Form_Ref_No": teklif_no_form,
+                        "Hazirlayan": st.session_state.get("username", "Bilinmiyor")
+                    }
+                    df_is_yeni = pd.DataFrame([yeni_is_emri])
+                    df_is_emirleri_updated = pd.concat([df_is_emirleri, df_is_yeni], ignore_index=True)
+                    df_is_emirleri_updated.to_csv(FILE_IS_EMIRLERI, index=False, encoding='utf-8-sig')
+            except Exception as db_err:
+                st.warning(f"İş emri veritabanına kaydedilirken bir hata oluştu: {db_err}")
+                
+            st.success("Kabin İş Emri başarıyla hazırlandı ve kaydedildi!")
             
             def clean_name_sb(t):
                 if not t: return ""
@@ -1922,9 +2126,9 @@ elif secilen_modul == "🛗 Kabin Üretim İş Emri":
                 return t
                 
             st.download_button(
-                label="📥 Resmi İmalat Teklif PDF Dosyasını İndir",
+                label="📥 Kabin İş Emri PDF Dosyasını İndir",
                 data=pdf_bytes_imalat,
-                file_name=f"Imalat_Teklif_{clean_name_sb(firma)}.pdf",
+                file_name=f"Is_Emri_{siparis_no}_{clean_name_sb(firma)}.pdf",
                 mime="application/pdf",
                 use_container_width=True
             )
