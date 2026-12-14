@@ -2016,7 +2016,31 @@ if "Durum" not in df_teklifler.columns:
     df_teklifler["Durum"] = "Bekliyor"
 
 # --- 📖 AS 43 LAZER MERKEZİ DİJİTAL KATALOG HTML ---
-LAZER_KATALOG_HTML = """<!DOCTYPE html>
+def get_katalog_card_media_html(filename, tag_label, alt_text, fallback_svg, visual_class="card-visual", tag_class="card-tag", icon_class="card-icon"):
+    base_dir = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+    candidates = [
+        os.path.join("katalog_gorselleri", filename),
+        os.path.join(base_dir, "katalog_gorselleri", filename),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                with open(path, "rb") as f:
+                    b64 = base64.b64encode(f.read()).decode("ascii")
+                return f'''
+                <div class="{visual_class} has-photo">
+                    <img src="data:image/jpeg;base64,{b64}" alt="{alt_text}">
+                    <span class="{tag_class}">{tag_label}</span>
+                </div>'''
+            except Exception:
+                pass
+    return f'''
+    <div class="{visual_class}">
+        <span class="{tag_class}">{tag_label}</span>
+        <div class="{icon_class}" aria-hidden="true">{fallback_svg}</div>
+    </div>'''
+
+LAZER_KATALOG_TEMPLATE = """<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
@@ -2378,6 +2402,37 @@ LAZER_KATALOG_HTML = """<!DOCTYPE html>
             border-bottom: 3px solid var(--accent);
         }
 
+        .catalog-visual.has-photo {
+            display: block;
+            height: 215px;
+        }
+
+        .catalog-visual.has-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .catalog-visual.has-photo::before {
+            display: none;
+        }
+
+        .catalog-visual.has-photo::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.05) 55%);
+            pointer-events: none;
+        }
+
+        .catalog-visual.has-photo .catalog-tag {
+            z-index: 2;
+            background: rgba(15, 23, 42, 0.82);
+            color: #ffffff;
+            border-color: rgba(249, 115, 22, 0.75);
+        }
+
         .catalog-visual::before {
             content: "";
             position: absolute;
@@ -2710,17 +2765,7 @@ LAZER_KATALOG_HTML = """<!DOCTYPE html>
                 <div class="catalog-grid">
                     <!-- Kart 1 -->
                     <article class="catalog-card">
-                        <div class="catalog-visual">
-                            <span class="catalog-tag">Endüstriyel Ürün Grubu</span>
-                            <div class="catalog-icon-frame" aria-hidden="true">
-                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="4" y="3" width="16" height="18" rx="2"></rect>
-                                    <line x1="12" y1="3" x2="12" y2="21"></line>
-                                    <path d="M8 9l-2 3 2 3"></path>
-                                    <path d="M16 9l2 3-2 3"></path>
-                                </svg>
-                            </div>
-                        </div>
+                        {k1}
                         <div class="catalog-body">
                             <h3>Asansör ve Endüstriyel Parçalar</h3>
                             <p>Asansör aksamları, bağlantı elemanları ve sanayi kullanımına yönelik sac parçalar. Çizimlerinize uygun temiz ve düzenli seri üretim desteği sağlıyoruz.</p>
@@ -2734,16 +2779,7 @@ LAZER_KATALOG_HTML = """<!DOCTYPE html>
 
                     <!-- Kart 2 -->
                     <article class="catalog-card">
-                        <div class="catalog-visual">
-                            <span class="catalog-tag">Muhafaza &amp; Gövde</span>
-                            <div class="catalog-icon-frame" aria-hidden="true">
-                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                                    <rect x="8" y="8" width="8" height="8" rx="1"></rect>
-                                    <line x1="16" y1="12" x2="17" y2="12"></line>
-                                </svg>
-                            </div>
-                        </div>
+                        {k2}
                         <div class="catalog-body">
                             <h3>Pano, Kabin ve Kasa Üretimleri</h3>
                             <p>Elektrik panoları, makine muhafazaları, kontrol kutuları ve özel sac kasalar. Montaja hazır, temiz bükümlü ve ölçülü gövde üretimleri gerçekleştiriyoruz.</p>
@@ -2757,16 +2793,7 @@ LAZER_KATALOG_HTML = """<!DOCTYPE html>
 
                     <!-- Kart 3 -->
                     <article class="catalog-card">
-                        <div class="catalog-visual">
-                            <span class="catalog-tag">Özel Tasarım</span>
-                            <div class="catalog-icon-frame" aria-hidden="true">
-                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <polygon points="12 2 19 8.5 19 15.5 12 22 5 15.5 5 8.5 12 2"></polygon>
-                                    <line x1="12" y1="22" x2="12" y2="15.5"></line>
-                                    <polyline points="19 8.5 12 15.5 5 8.5"></polyline>
-                                </svg>
-                            </div>
-                        </div>
+                        {k3}
                         <div class="catalog-body">
                             <h3>Mimari, Dekoratif ve Özel Fason İşler</h3>
                             <p>Dekoratif seperatörler, cephe ve iç mekan metal detayları ile talebe özel fason projeler. Projeye özel tasarım kesimleri ve tamamlayıcı işlemleri uyguluyoruz.</p>
@@ -2780,16 +2807,7 @@ LAZER_KATALOG_HTML = """<!DOCTYPE html>
 
                     <!-- Kart 4 -->
                     <article class="catalog-card">
-                        <div class="catalog-visual">
-                            <span class="catalog-tag">Fason İşlem</span>
-                            <div class="catalog-icon-frame" aria-hidden="true">
-                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 2v7"></path>
-                                    <path d="M12 9l-3 5h6l-3-5z"></path>
-                                    <path d="M3 19h10l6-7"></path>
-                                </svg>
-                            </div>
-                        </div>
+                        {k4}
                         <div class="catalog-body">
                             <h3>Lazer Kesim ve Abkant Büküm İşleri</h3>
                             <p>İhtiyaca ve çizime göre sac kesim ile farklı form ve ölçülerde tekrarlanabilir büküm işlemleri. Tekli parçalardan düzenli fason işlere kadar hizmet veriyoruz.</p>
@@ -2905,6 +2923,43 @@ LAZER_KATALOG_HTML = """<!DOCTYPE html>
 </body>
 </html>"""
 
+def build_lazer_katalog_html():
+    k1 = get_katalog_card_media_html(
+        "asansor_endustriyel.jpg",
+        "Endüstriyel Ürün Grubu",
+        "Asansör ve Endüstriyel Parçalar",
+        '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><line x1="12" y1="3" x2="12" y2="21"></line><path d="M8 9l-2 3 2 3"></path><path d="M16 9l2 3-2 3"></path></svg>',
+        visual_class="catalog-visual", tag_class="catalog-tag", icon_class="catalog-icon-frame"
+    )
+    k2 = get_katalog_card_media_html(
+        "pano_kabin_kasa.jpg",
+        "Muhafaza &amp; Gövde",
+        "Pano, Kabin ve Kasa Üretimleri",
+        '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="8" width="8" height="8" rx="1"></rect><line x1="16" y1="12" x2="17" y2="12"></line></svg>',
+        visual_class="catalog-visual", tag_class="catalog-tag", icon_class="catalog-icon-frame"
+    )
+    k3 = get_katalog_card_media_html(
+        "mimari_dekoratif.jpg",
+        "Özel Tasarım",
+        "Mimari, Dekoratif ve Özel Fason İşler",
+        '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 8.5 19 15.5 12 22 5 15.5 5 8.5 12 2"></polygon><line x1="12" y1="22" x2="12" y2="15.5"></line><polyline points="19 8.5 12 15.5 5 8.5"></polyline></svg>',
+        visual_class="catalog-visual", tag_class="catalog-tag", icon_class="catalog-icon-frame"
+    )
+    k4 = get_katalog_card_media_html(
+        "lazer_abkant.jpg",
+        "Fason İşlem",
+        "Lazer Kesim ve Abkant Büküm İşleri",
+        '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v7"></path><path d="M12 9l-3 5h6l-3-5z"></path><path d="M3 19h10l6-7"></path></svg>',
+        visual_class="catalog-visual", tag_class="catalog-tag", icon_class="catalog-icon-frame"
+    )
+    return (
+        LAZER_KATALOG_TEMPLATE
+        .replace("{k1}", k1)
+        .replace("{k2}", k2)
+        .replace("{k3}", k3)
+        .replace("{k4}", k4)
+    )
+
 def get_cropped_dark_logo_b64():
     logo_path = "asansor_logo.png" if os.path.exists("asansor_logo.png") else ("logo.png" if os.path.exists("logo.png") else "")
     if not logo_path:
@@ -2935,44 +2990,32 @@ def get_cropped_dark_logo_b64():
     except Exception:
         return get_transparent_logo_base64()
 
-def generate_katalog_qr_svg(url="https://tinyurl.com/as43-katalog"):
-    import qrcode
-    qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=1, border=4)
-    qr.add_data(url)
-    qr.make(fit=True)
-    mat = qr.get_matrix()
-    size = len(mat)
-    paths = [f"M{c},{r}h1v1h-1z" for r, row in enumerate(mat) for c, val in enumerate(row) if val]
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" shape-rendering="crispEdges" role="img" aria-label="AS 43 Lazer Merkezi Dijital Katalog QR Kodu"><rect width="{size}" height="{size}" fill="#ffffff"/><path d="{"".join(paths)}" fill="#0f172a"/></svg>'
+STATIC_KATALOG_QR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="AS 43 Lazer Merkezi Dijital Katalog QR Kodu"><rect width="37" height="37" fill="#ffffff"/><path d="M4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM7,4h1v1h-1zM8,4h1v1h-1zM9,4h1v1h-1zM10,4h1v1h-1zM12,4h1v1h-1zM13,4h1v1h-1zM19,4h1v1h-1zM20,4h1v1h-1zM21,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM29,4h1v1h-1zM30,4h1v1h-1zM31,4h1v1h-1zM32,4h1v1h-1zM4,5h1v1h-1zM10,5h1v1h-1zM17,5h1v1h-1zM18,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM32,5h1v1h-1zM4,6h1v1h-1zM6,6h1v1h-1zM7,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM13,6h1v1h-1zM15,6h1v1h-1zM18,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM21,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM28,6h1v1h-1zM29,6h1v1h-1zM30,6h1v1h-1zM32,6h1v1h-1zM4,7h1v1h-1zM6,7h1v1h-1zM7,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM13,7h1v1h-1zM16,7h1v1h-1zM18,7h1v1h-1zM21,7h1v1h-1zM24,7h1v1h-1zM26,7h1v1h-1zM28,7h1v1h-1zM29,7h1v1h-1zM30,7h1v1h-1zM32,7h1v1h-1zM4,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM13,8h1v1h-1zM14,8h1v1h-1zM15,8h1v1h-1zM17,8h1v1h-1zM18,8h1v1h-1zM19,8h1v1h-1zM21,8h1v1h-1zM26,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM32,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM14,9h1v1h-1zM16,9h1v1h-1zM19,9h1v1h-1zM21,9h1v1h-1zM24,9h1v1h-1zM26,9h1v1h-1zM32,9h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM27,10h1v1h-1zM28,10h1v1h-1zM29,10h1v1h-1zM30,10h1v1h-1zM31,10h1v1h-1zM32,10h1v1h-1zM15,11h1v1h-1zM18,11h1v1h-1zM19,11h1v1h-1zM20,11h1v1h-1zM22,11h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM13,12h1v1h-1zM14,12h1v1h-1zM15,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM22,12h1v1h-1zM23,12h1v1h-1zM24,12h1v1h-1zM27,12h1v1h-1zM30,12h1v1h-1zM32,12h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM8,13h1v1h-1zM11,13h1v1h-1zM12,13h1v1h-1zM13,13h1v1h-1zM14,13h1v1h-1zM16,13h1v1h-1zM17,13h1v1h-1zM18,13h1v1h-1zM21,13h1v1h-1zM23,13h1v1h-1zM24,13h1v1h-1zM25,13h1v1h-1zM26,13h1v1h-1zM27,13h1v1h-1zM31,13h1v1h-1zM32,13h1v1h-1zM6,14h1v1h-1zM10,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM19,14h1v1h-1zM21,14h1v1h-1zM23,14h1v1h-1zM26,14h1v1h-1zM28,14h1v1h-1zM29,14h1v1h-1zM30,14h1v1h-1zM32,14h1v1h-1zM4,15h1v1h-1zM5,15h1v1h-1zM6,15h1v1h-1zM9,15h1v1h-1zM17,15h1v1h-1zM22,15h1v1h-1zM23,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM28,15h1v1h-1zM29,15h1v1h-1zM4,16h1v1h-1zM5,16h1v1h-1zM7,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM14,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM19,16h1v1h-1zM20,16h1v1h-1zM24,16h1v1h-1zM26,16h1v1h-1zM32,16h1v1h-1zM4,17h1v1h-1zM6,17h1v1h-1zM9,17h1v1h-1zM12,17h1v1h-1zM16,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM23,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM27,17h1v1h-1zM31,17h1v1h-1zM32,17h1v1h-1zM5,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM12,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM17,18h1v1h-1zM18,18h1v1h-1zM20,18h1v1h-1zM22,18h1v1h-1zM23,18h1v1h-1zM25,18h1v1h-1zM26,18h1v1h-1zM27,18h1v1h-1zM32,18h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM7,19h1v1h-1zM8,19h1v1h-1zM9,19h1v1h-1zM16,19h1v1h-1zM18,19h1v1h-1zM19,19h1v1h-1zM20,19h1v1h-1zM22,19h1v1h-1zM24,19h1v1h-1zM26,19h1v1h-1zM27,19h1v1h-1zM28,19h1v1h-1zM5,20h1v1h-1zM8,20h1v1h-1zM9,20h1v1h-1zM10,20h1v1h-1zM12,20h1v1h-1zM13,20h1v1h-1zM15,20h1v1h-1zM16,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM20,20h1v1h-1zM24,20h1v1h-1zM26,20h1v1h-1zM27,20h1v1h-1zM32,20h1v1h-1zM6,21h1v1h-1zM11,21h1v1h-1zM12,21h1v1h-1zM14,21h1v1h-1zM15,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM23,21h1v1h-1zM24,21h1v1h-1zM26,21h1v1h-1zM27,21h1v1h-1zM30,21h1v1h-1zM31,21h1v1h-1zM32,21h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM11,22h1v1h-1zM13,22h1v1h-1zM15,22h1v1h-1zM19,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM28,22h1v1h-1zM29,22h1v1h-1zM32,22h1v1h-1zM7,23h1v1h-1zM8,23h1v1h-1zM9,23h1v1h-1zM11,23h1v1h-1zM12,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM15,23h1v1h-1zM17,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM22,23h1v1h-1zM23,23h1v1h-1zM24,23h1v1h-1zM28,23h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM8,24h1v1h-1zM9,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM12,24h1v1h-1zM14,24h1v1h-1zM17,24h1v1h-1zM19,24h1v1h-1zM20,24h1v1h-1zM24,24h1v1h-1zM25,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM28,24h1v1h-1zM29,24h1v1h-1zM31,24h1v1h-1zM12,25h1v1h-1zM13,25h1v1h-1zM15,25h1v1h-1zM19,25h1v1h-1zM20,25h1v1h-1zM22,25h1v1h-1zM24,25h1v1h-1zM28,25h1v1h-1zM29,25h1v1h-1zM30,25h1v1h-1zM32,25h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM9,26h1v1h-1zM10,26h1v1h-1zM12,26h1v1h-1zM13,26h1v1h-1zM14,26h1v1h-1zM17,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM21,26h1v1h-1zM24,26h1v1h-1zM26,26h1v1h-1zM28,26h1v1h-1zM32,26h1v1h-1zM4,27h1v1h-1zM10,27h1v1h-1zM14,27h1v1h-1zM16,27h1v1h-1zM18,27h1v1h-1zM19,27h1v1h-1zM20,27h1v1h-1zM23,27h1v1h-1zM24,27h1v1h-1zM28,27h1v1h-1zM4,28h1v1h-1zM6,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM13,28h1v1h-1zM15,28h1v1h-1zM16,28h1v1h-1zM17,28h1v1h-1zM18,28h1v1h-1zM20,28h1v1h-1zM23,28h1v1h-1zM24,28h1v1h-1zM25,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM31,28h1v1h-1zM32,28h1v1h-1zM4,29h1v1h-1zM6,29h1v1h-1zM7,29h1v1h-1zM8,29h1v1h-1zM10,29h1v1h-1zM14,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM18,29h1v1h-1zM19,29h1v1h-1zM20,29h1v1h-1zM23,29h1v1h-1zM24,29h1v1h-1zM28,29h1v1h-1zM29,29h1v1h-1zM30,29h1v1h-1zM32,29h1v1h-1zM4,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM12,30h1v1h-1zM14,30h1v1h-1zM15,30h1v1h-1zM16,30h1v1h-1zM19,30h1v1h-1zM20,30h1v1h-1zM21,30h1v1h-1zM22,30h1v1h-1zM23,30h1v1h-1zM24,30h1v1h-1zM25,30h1v1h-1zM28,30h1v1h-1zM31,30h1v1h-1zM32,30h1v1h-1zM4,31h1v1h-1zM10,31h1v1h-1zM13,31h1v1h-1zM17,31h1v1h-1zM20,31h1v1h-1zM22,31h1v1h-1zM24,31h1v1h-1zM25,31h1v1h-1zM26,31h1v1h-1zM29,31h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM7,32h1v1h-1zM8,32h1v1h-1zM9,32h1v1h-1zM10,32h1v1h-1zM12,32h1v1h-1zM14,32h1v1h-1zM15,32h1v1h-1zM16,32h1v1h-1zM17,32h1v1h-1zM20,32h1v1h-1zM24,32h1v1h-1zM25,32h1v1h-1zM28,32h1v1h-1zM32,32h1v1h-1z" fill="#0f172a"/></svg>'
 
-def get_katalog_card_media_html(filename, tag_label, alt_text, fallback_svg):
-    base_dir = os.path.dirname(os.path.abspath(__file__))
+def generate_katalog_qr_svg(qr_filename="as43-lazer-katalog-qr.png"):
+    base_dir = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
     candidates = [
-        os.path.join("katalog_gorselleri", filename),
-        os.path.join(base_dir, "katalog_gorselleri", filename),
+        qr_filename,
+        os.path.join("katalog_gorselleri", qr_filename),
+        os.path.join("assets", qr_filename),
+        os.path.join(base_dir, qr_filename),
+        os.path.join(base_dir, "katalog_gorselleri", qr_filename),
+        os.path.join(base_dir, "assets", qr_filename),
     ]
     for path in candidates:
         if os.path.exists(path):
             try:
                 with open(path, "rb") as f:
                     b64 = base64.b64encode(f.read()).decode("ascii")
-                return f'''
-                <div class="card-visual has-photo">
-                    <img src="data:image/jpeg;base64,{b64}" alt="{alt_text}">
-                    <span class="card-tag">{tag_label}</span>
-                </div>'''
+                return f'<img src="data:image/png;base64,{b64}" alt="AS 43 Lazer Merkezi Dijital Katalog QR Kodu">'
             except Exception:
                 pass
-    return f'''
-    <div class="card-visual">
-        <span class="card-tag">{tag_label}</span>
-        <div class="card-icon" aria-hidden="true">{fallback_svg}</div>
-    </div>'''
+    return STATIC_KATALOG_QR_SVG
 
 def build_brosur_a4_html():
     logo_b64 = get_cropped_dark_logo_b64()
     logo_html = f'<img src="data:image/png;base64,{logo_b64}" alt="AS 43 Logo">' if logo_b64 else '<strong style="font-size:20px;color:#0f172a;">AS 43 ASANSÖR</strong>'
-    qr_svg = generate_katalog_qr_svg("https://tinyurl.com/as43-katalog")
+    qr_svg = generate_katalog_qr_svg("as43-lazer-katalog-qr.png")
 
     v1 = get_katalog_card_media_html(
         "asansor_endustriyel.jpg",
@@ -3235,7 +3278,7 @@ def build_brosur_a4_html():
         .qr-box {{
             background: #ffffff;
             border-radius: 12px;
-            padding: 9px 11px;
+            padding: 10px 12px;
             text-align: center;
             display: flex;
             flex-direction: column;
@@ -3243,9 +3286,15 @@ def build_brosur_a4_html():
             gap: 5px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
         }}
-        .qr-box svg {{ width: 96px; height: 96px; display: block; }}
+        .qr-frame {{
+            background: #ffffff;
+            padding: 6px;
+            border-radius: 8px;
+        }}
+        .qr-box svg,
+        .qr-box img {{ width: 92px; height: 92px; display: block; object-fit: contain; }}
         .qr-caption {{ font-size: 9px; font-weight: 800; color: var(--text-main); letter-spacing: 0.02em; line-height: 1.2; }}
-        .qr-url {{ font-size: 8px; color: var(--accent-dark); font-weight: 700; }}
+        .qr-url {{ font-size: 7.8px; color: var(--accent-dark); font-weight: 700; }}
         @media print {{
             body {{ background: #ffffff; padding: 0; }}
             .print-toolbar {{ display: none !important; }}
@@ -3361,9 +3410,9 @@ def build_brosur_a4_html():
                 </div>
             </div>
             <div class="qr-box">
-                {qr_svg}
+                <div class="qr-frame">{qr_svg}</div>
                 <div class="qr-caption">Dijital Katalog İçin Okutun</div>
-                <div class="qr-url">tinyurl.com/as43-katalog</div>
+                <div class="qr-url">https://tinyurl.com/as43-katalog</div>
             </div>
         </footer>
     </div>
@@ -3372,6 +3421,7 @@ def build_brosur_a4_html():
 
 def render_lazer_katalog(fullscreen=False):
     import streamlit.components.v1 as components
+    katalog_html = build_lazer_katalog_html()
     if fullscreen:
         st.markdown("""
             <style>
@@ -3379,9 +3429,9 @@ def render_lazer_katalog(fullscreen=False):
             .main .block-container { padding: 0 !important; max-width: 100% !important; }
             </style>
         """, unsafe_allow_html=True)
-        components.html(LAZER_KATALOG_HTML, height=1650, scrolling=True)
+        components.html(katalog_html, height=1800, scrolling=True)
     else:
-        components.html(LAZER_KATALOG_HTML, height=1500, scrolling=True)
+        components.html(katalog_html, height=1650, scrolling=True)
 
 # --- 📖 MÜŞTERİ DİJİTAL KATALOG GÖRÜNÜMÜ (ŞİFRESİZ QR ERİŞİMİ) ---
 if st.query_params.get("katalog") == "lazer":
@@ -4797,7 +4847,7 @@ elif secilen_modul == "📖 Dijital Katalog (Lazer Merkezi)":
     st.info("Müşterilerinizin giriş şifresi olmadan doğrudan açabileceği bağlantı sonuna `?katalog=lazer` ekleyerek paylaşabilirsiniz (örneğin yerel test için: `http://localhost:8501/?katalog=lazer`).")
     st.download_button(
         label="📥 Tek Dosya HTML Katalog İndir (index.html - 7/24 Yayın İçin)",
-        data=LAZER_KATALOG_HTML.encode("utf-8"),
+        data=build_lazer_katalog_html().encode("utf-8"),
         file_name="index.html",
         mime="text/html",
         use_container_width=True
