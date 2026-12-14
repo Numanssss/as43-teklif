@@ -2015,6 +2015,1379 @@ if "Hazirlayan" not in df_teklifler.columns:
 if "Durum" not in df_teklifler.columns:
     df_teklifler["Durum"] = "Bekliyor"
 
+# --- 📖 AS 43 LAZER MERKEZİ DİJİTAL KATALOG HTML ---
+LAZER_KATALOG_HTML = """<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AS 43 Lazer Merkezi | Dijital Fason Üretim Kataloğu</title>
+    <meta name="description" content="AS 43 Lazer Merkezi - Lazer kesim, abkant büküm, pano/kabin kasaları, asansör ve endüstriyel parça üretimi dijital kataloğu.">
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-dark: #0f172a;
+            --bg-dark-soft: #1e293b;
+            --text-main: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --accent: #f97316;
+            --accent-hover: #ea580c;
+            --accent-soft: #fff7ed;
+            --border: #e2e8f0;
+            --whatsapp: #16a34a;
+            --whatsapp-hover: #15803d;
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-body);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Üst Menü */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-top: 4px solid var(--accent);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 70px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--bg-dark), var(--bg-dark-soft));
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 0.04em;
+            border-bottom: 3px solid var(--accent);
+            flex-shrink: 0;
+        }
+
+        .brand-text strong {
+            display: block;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: var(--text-body);
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-hover);
+        }
+
+        .header-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            background-color: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .header-cta:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Üst Katalog Giriş Alanı */
+        .hero {
+            padding: 44px 0 36px;
+            background: radial-gradient(circle at top right, #fff7ed 0%, #f8fafc 58%);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            box-shadow: var(--shadow-md);
+            display: grid;
+            grid-template-columns: 1.4fr 0.9fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background-color: var(--accent-soft);
+            color: var(--accent-hover);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.9rem, 3.8vw, 2.65rem);
+            color: var(--text-main);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.05rem, 2vw, 1.24rem);
+            font-weight: 600;
+            color: var(--accent-hover);
+            margin-bottom: 14px;
+        }
+
+        .hero-desc {
+            font-size: 0.98rem;
+            color: var(--text-body);
+            margin-bottom: 24px;
+            max-width: 580px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.94rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-whatsapp {
+            background-color: var(--whatsapp);
+            color: #ffffff;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: var(--whatsapp-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent-hover);
+        }
+
+        /* Sağ Üst Koyu Bilgi Kutusu */
+        .hero-panel {
+            background: linear-gradient(155deg, var(--bg-dark), var(--bg-dark-soft));
+            color: #f8fafc;
+            border-radius: var(--radius-md);
+            padding: 26px;
+            border-left: 5px solid var(--accent);
+        }
+
+        .hero-panel h2 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #ffffff;
+        }
+
+        .trust-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .trust-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.94rem;
+            color: #e2e8f0;
+        }
+
+        .trust-icon {
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        /* Ortak Bölüm Başlıkları */
+        section {
+            padding: 54px 0;
+        }
+
+        .section-head {
+            margin-bottom: 28px;
+        }
+
+        .section-kicker {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-hover);
+            margin-bottom: 6px;
+        }
+
+        .section-title {
+            font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+            color: var(--text-main);
+            font-weight: 800;
+            letter-spacing: -0.015em;
+        }
+
+        .section-lead {
+            margin-top: 6px;
+            font-size: 0.98rem;
+            color: var(--text-muted);
+            max-width: 660px;
+        }
+
+        /* Katalog Bölümü (Ana Odak) */
+        .catalog-section {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .catalog-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .catalog-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+        }
+
+        /* Kart Görsel / İkon Yer Tutucu Alanı */
+        .catalog-visual {
+            position: relative;
+            height: 170px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .catalog-visual::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .catalog-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(249, 115, 22, 0.16);
+            border: 1px solid rgba(249, 115, 22, 0.4);
+            color: #fdba74;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            z-index: 1;
+        }
+
+        .catalog-icon-frame {
+            position: relative;
+            z-index: 1;
+            width: 74px;
+            height: 74px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fb923c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .catalog-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 12px;
+        }
+
+        .catalog-body h3 {
+            font-size: 1.2rem;
+            color: var(--text-main);
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .catalog-body p {
+            font-size: 0.95rem;
+            color: var(--text-body);
+            flex: 1;
+        }
+
+        .catalog-action {
+            margin-top: 8px;
+        }
+
+        .btn-card {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            background-color: var(--accent-soft);
+            color: var(--accent-hover);
+            border: 1px solid #fed7aa;
+            font-weight: 700;
+            font-size: 0.92rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-card:hover {
+            background-color: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        /* Hakkımızda (Tek ve Kısa Bölüm) */
+        .about-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--accent);
+            border-radius: var(--radius-md);
+            padding: 28px 32px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .about-card p {
+            font-size: 1.03rem;
+            color: var(--text-body);
+            max-width: 880px;
+        }
+
+        /* İletişim ve Teklif Bilgileri */
+        .contact-section {
+            padding-top: 0;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .quote-banner {
+            background: linear-gradient(155deg, var(--bg-dark), var(--bg-dark-soft));
+            color: #f8fafc;
+            border-radius: var(--radius-md);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 22px;
+        }
+
+        .quote-banner h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .quote-banner p {
+            color: #cbd5e1;
+            font-size: 0.96rem;
+        }
+
+        .contact-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 28px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 13px 15px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+        }
+
+        .contact-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .contact-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .contact-value {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .contact-value a:hover {
+            color: var(--accent-hover);
+        }
+
+        /* Footer */
+        .site-footer {
+            background: var(--bg-dark);
+            color: #94a3b8;
+            padding: 24px 0;
+            font-size: 0.88rem;
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .footer-inner strong {
+            color: #ffffff;
+        }
+
+        /* Mobil Uyum */
+        @media (max-width: 900px) {
+            .hero-box,
+            .catalog-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 28px 0;
+            }
+
+            .hero-box {
+                padding: 24px 18px;
+            }
+
+            section {
+                padding: 38px 0;
+            }
+
+            .catalog-visual {
+                height: 145px;
+            }
+
+            .catalog-body,
+            .about-card,
+            .quote-banner,
+            .contact-card {
+                padding: 20px 18px;
+            }
+
+            .hero-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Üst Menü -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="#" class="brand">
+                <div class="brand-mark">AS 43</div>
+                <div class="brand-text">
+                    <strong>AS 43 Lazer Merkezi</strong>
+                    <span>Fason Üretim Kataloğu</span>
+                </div>
+            </a>
+
+            <nav class="nav-links" aria-label="Ana Menü">
+                <a href="#katalog">Ürün Kataloğu</a>
+                <a href="#hakkimizda">Hakkımızda</a>
+                <a href="#iletisim">Teklif &amp; İletişim</a>
+            </nav>
+
+            <a href="https://wa.me/905555555555" target="_blank" rel="noopener noreferrer" class="header-cta">
+                Hızlı Teklif Al
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Üst Giriş -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-box">
+                    <div>
+                        <span class="hero-badge">Dijital Fason Üretim Kataloğu</span>
+                        <h1>AS 43 Lazer Merkezi</h1>
+                        <p class="hero-subtitle">Lazer Kesim, Abkant Büküm ve Fason Üretim</p>
+                        <p class="hero-desc">
+                            İhtiyacınıza uygun ürün ve fason iş gruplarımızı katalog üzerinden inceleyebilir, seçtiğiniz alan için doğrudan teklif talebi iletebilirsiniz.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="#katalog" class="btn btn-primary">Kataloğu İncele</a>
+                            <a href="https://wa.me/905555555555" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+                                WhatsApp ile Teklif Al
+                            </a>
+                        </div>
+                    </div>
+
+                    <aside class="hero-panel" aria-label="Çalışma Yaklaşımımız">
+                        <h2>Üretim ve Teslimat Yaklaşımımız</h2>
+                        <ul class="trust-list">
+                            <li>
+                                <svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Çizime ve ölçüye uygun üretim</span>
+                            </li>
+                            <li>
+                                <svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Düzenli ve zamanında iş teslimi</span>
+                            </li>
+                            <li>
+                                <svg class="trust-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Teklif taleplerine hızlı dönüş</span>
+                            </li>
+                        </ul>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ana Odak: Fason Ürün ve Hizmet Kataloğu -->
+        <section id="katalog" class="catalog-section">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">Dijital Katalog</span>
+                    <h2 class="section-title">Katalog / Ürün ve İş Alanları</h2>
+                    <p class="section-lead">Fason imalat gruplarımızı inceleyerek projenize uygun alan için hızlıca teklif alabilirsiniz.</p>
+                </div>
+
+                <div class="catalog-grid">
+                    <!-- Kart 1 -->
+                    <article class="catalog-card">
+                        <div class="catalog-visual">
+                            <span class="catalog-tag">Endüstriyel Ürün Grubu</span>
+                            <div class="catalog-icon-frame" aria-hidden="true">
+                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                                    <line x1="12" y1="3" x2="12" y2="21"></line>
+                                    <path d="M8 9l-2 3 2 3"></path>
+                                    <path d="M16 9l2 3-2 3"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="catalog-body">
+                            <h3>Asansör ve Endüstriyel Parçalar</h3>
+                            <p>Asansör aksamları, bağlantı elemanları ve sanayi kullanımına yönelik sac parçalar. Çizimlerinize uygun temiz ve düzenli seri üretim desteği sağlıyoruz.</p>
+                            <div class="catalog-action">
+                                <a href="https://wa.me/905555555555?text=Merhaba%2C%20Asans%C3%B6r%20ve%20End%C3%BCstriyel%20Par%C3%A7alar%20i%C3%A7in%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" class="btn-card">
+                                    Bu Ürün İçin Teklif Al
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Kart 2 -->
+                    <article class="catalog-card">
+                        <div class="catalog-visual">
+                            <span class="catalog-tag">Muhafaza &amp; Gövde</span>
+                            <div class="catalog-icon-frame" aria-hidden="true">
+                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                                    <rect x="8" y="8" width="8" height="8" rx="1"></rect>
+                                    <line x1="16" y1="12" x2="17" y2="12"></line>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="catalog-body">
+                            <h3>Pano, Kabin ve Kasa Üretimleri</h3>
+                            <p>Elektrik panoları, makine muhafazaları, kontrol kutuları ve özel sac kasalar. Montaja hazır, temiz bükümlü ve ölçülü gövde üretimleri gerçekleştiriyoruz.</p>
+                            <div class="catalog-action">
+                                <a href="https://wa.me/905555555555?text=Merhaba%2C%20Pano%2C%20Kabin%20ve%20Kasa%20%C3%9Cretimleri%20i%C3%A7in%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" class="btn-card">
+                                    Bu Ürün İçin Teklif Al
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Kart 3 -->
+                    <article class="catalog-card">
+                        <div class="catalog-visual">
+                            <span class="catalog-tag">Özel Tasarım</span>
+                            <div class="catalog-icon-frame" aria-hidden="true">
+                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 19 8.5 19 15.5 12 22 5 15.5 5 8.5 12 2"></polygon>
+                                    <line x1="12" y1="22" x2="12" y2="15.5"></line>
+                                    <polyline points="19 8.5 12 15.5 5 8.5"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="catalog-body">
+                            <h3>Mimari, Dekoratif ve Özel Fason İşler</h3>
+                            <p>Dekoratif seperatörler, cephe ve iç mekan metal detayları ile talebe özel fason projeler. Projeye özel tasarım kesimleri ve tamamlayıcı işlemleri uyguluyoruz.</p>
+                            <div class="catalog-action">
+                                <a href="https://wa.me/905555555555?text=Merhaba%2C%20Mimari%2C%20Dekoratif%20ve%20%C3%96zel%20Fason%20%C4%B0%C5%9Fler%20i%C3%A7in%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" class="btn-card">
+                                    Bu Ürün İçin Teklif Al
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Kart 4 -->
+                    <article class="catalog-card">
+                        <div class="catalog-visual">
+                            <span class="catalog-tag">Fason İşlem</span>
+                            <div class="catalog-icon-frame" aria-hidden="true">
+                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2v7"></path>
+                                    <path d="M12 9l-3 5h6l-3-5z"></path>
+                                    <path d="M3 19h10l6-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="catalog-body">
+                            <h3>Lazer Kesim ve Abkant Büküm İşleri</h3>
+                            <p>İhtiyaca ve çizime göre sac kesim ile farklı form ve ölçülerde tekrarlanabilir büküm işlemleri. Tekli parçalardan düzenli fason işlere kadar hizmet veriyoruz.</p>
+                            <div class="catalog-action">
+                                <a href="https://wa.me/905555555555?text=Merhaba%2C%20Lazer%20Kesim%20ve%20Abkant%20B%C3%BCk%C3%BCm%20%C4%B0%C5%9Fleri%20i%C3%A7in%20teklif%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" class="btn-card">
+                                    Bu Ürün İçin Teklif Al
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hakkımızda (Tek ve Kısa Bölüm) -->
+        <section id="hakkimizda">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">Kurumsal</span>
+                    <h2 class="section-title">Hakkımızda</h2>
+                </div>
+                <div class="about-card">
+                    <p>
+                        Asansör üretimi ve sac işçiliğindeki tecrübemizle; lazer kesim, abkant büküm ve tamamlayıcı işlemlerle özel fason ürünler üretiyoruz. İşletmelere hızlı, ölçülü ve güvenilir fason üretim desteği sunuyoruz.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- İletişim ve Teklif Bilgileri -->
+        <section id="iletisim" class="contact-section">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">İletişim &amp; Teklif</span>
+                    <h2 class="section-title">Teklif ve İletişim Bilgileri</h2>
+                </div>
+
+                <div class="contact-grid">
+                    <div class="quote-banner">
+                        <div>
+                            <h3>Hızlı Fiyat Teklifi Alın</h3>
+                            <p>
+                                Çizim, ölçü veya adet bilgilerinizi paylaşarak hızlı fiyat teklifi alabilir; dijital kataloğumuza bağlantı veya QR kod üzerinden ulaşabilirsiniz.
+                            </p>
+                        </div>
+
+                        <div class="hero-actions">
+                            <a href="https://wa.me/905555555555" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+                                WhatsApp'tan Yazın
+                            </a>
+                            <a href="mailto:as43lazer@gmail.com" class="btn btn-primary">
+                                E-posta Gönder
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="contact-card">
+                        <div class="contact-item">
+                            <div class="contact-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="contact-label">Adres</div>
+                                <div class="contact-value">Kütahya Ali Baba Sitesi No: 13</div>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <div class="contact-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="contact-label">Telefon / WhatsApp</div>
+                                <div class="contact-value">
+                                    <a href="tel:+905555555555">0555 555 55 55</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <div class="contact-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="contact-label">E-posta</div>
+                                <div class="contact-value">
+                                    <a href="mailto:as43lazer@gmail.com">as43lazer@gmail.com</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span><strong>AS 43 Lazer Merkezi</strong> &mdash; Lazer Kesim, Abkant Büküm ve Fason Üretim</span>
+            <span>Kütahya Ali Baba Sitesi No: 13</span>
+        </div>
+    </footer>
+
+</body>
+</html>"""
+
+def get_cropped_dark_logo_b64():
+    logo_path = "asansor_logo.png" if os.path.exists("asansor_logo.png") else ("logo.png" if os.path.exists("logo.png") else "")
+    if not logo_path:
+        return get_transparent_logo_base64()
+    try:
+        img = Image.open(logo_path).convert("RGBA")
+        datas = img.getdata()
+        new_data = []
+        for item in datas:
+            if len(item) == 4 and item[3] < 50:
+                new_data.append((255, 255, 255, 0))
+            elif item[0] < 35 and item[1] < 45 and item[2] < 65:
+                new_data.append((255, 255, 255, 0))
+            elif item[0] > 200 and item[1] > 200 and item[2] > 200:
+                new_data.append((15, 23, 42, 255))
+            else:
+                new_data.append(item)
+        img.putdata(new_data)
+        bbox = img.getbbox()
+        if bbox:
+            img = img.crop(bbox)
+        w, h = img.size
+        if w > 460:
+            img = img.resize((460, int(h * (460 / w))), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, format="PNG", optimize=True)
+        return base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:
+        return get_transparent_logo_base64()
+
+def generate_katalog_qr_svg(url="https://tinyurl.com/as43-katalog"):
+    import qrcode
+    qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=1, border=4)
+    qr.add_data(url)
+    qr.make(fit=True)
+    mat = qr.get_matrix()
+    size = len(mat)
+    paths = [f"M{c},{r}h1v1h-1z" for r, row in enumerate(mat) for c, val in enumerate(row) if val]
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" shape-rendering="crispEdges" role="img" aria-label="AS 43 Lazer Merkezi Dijital Katalog QR Kodu"><rect width="{size}" height="{size}" fill="#ffffff"/><path d="{"".join(paths)}" fill="#0f172a"/></svg>'
+
+def get_katalog_card_media_html(filename, tag_label, alt_text, fallback_svg):
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join("katalog_gorselleri", filename),
+        os.path.join(base_dir, "katalog_gorselleri", filename),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                with open(path, "rb") as f:
+                    b64 = base64.b64encode(f.read()).decode("ascii")
+                return f'''
+                <div class="card-visual has-photo">
+                    <img src="data:image/jpeg;base64,{b64}" alt="{alt_text}">
+                    <span class="card-tag">{tag_label}</span>
+                </div>'''
+            except Exception:
+                pass
+    return f'''
+    <div class="card-visual">
+        <span class="card-tag">{tag_label}</span>
+        <div class="card-icon" aria-hidden="true">{fallback_svg}</div>
+    </div>'''
+
+def build_brosur_a4_html():
+    logo_b64 = get_cropped_dark_logo_b64()
+    logo_html = f'<img src="data:image/png;base64,{logo_b64}" alt="AS 43 Logo">' if logo_b64 else '<strong style="font-size:20px;color:#0f172a;">AS 43 ASANSÖR</strong>'
+    qr_svg = generate_katalog_qr_svg("https://tinyurl.com/as43-katalog")
+
+    v1 = get_katalog_card_media_html(
+        "asansor_endustriyel.jpg",
+        "Endüstriyel Grubu",
+        "Asansör ve Endüstriyel Parçalar",
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="2"></rect><line x1="12" y1="3" x2="12" y2="21"></line></svg>'
+    )
+    v2 = get_katalog_card_media_html(
+        "pano_kabin_kasa.jpg",
+        "Muhafaza &amp; Gövde",
+        "Pano, Kabin ve Kasa Üretimleri",
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="8" width="8" height="8" rx="1"></rect></svg>'
+    )
+    v3 = get_katalog_card_media_html(
+        "mimari_dekoratif.jpg",
+        "Özel Tasarım",
+        "Mimari, Dekoratif ve Özel Fason İşler",
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 19 8.5 19 15.5 12 22 5 15.5 5 8.5 12 2"></polygon></svg>'
+    )
+    v4 = get_katalog_card_media_html(
+        "lazer_abkant.jpg",
+        "Fason İşlem",
+        "Lazer Kesim ve Abkant Büküm İşleri",
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2v7"></path><path d="M12 9l-3 5h6l-3-5z"></path><path d="M3 19h10l6-7"></path></svg>'
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AS 43 Lazer Merkezi — A4 Katalog Broşür</title>
+    <style>
+        @page {{
+            size: A4 portrait;
+            margin: 0;
+        }}
+        :root {{
+            --bg-studio: #f1f5f9;
+            --bg-white: #ffffff;
+            --bg-soft: #f8fafc;
+            --bg-dark: #0f172a;
+            --bg-dark-2: #1e293b;
+            --text-main: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --accent: #f97316;
+            --accent-dark: #ea580c;
+            --accent-soft: #fff7ed;
+            --border: #e2e8f0;
+        }}
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+        body {{
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-studio);
+            color: var(--text-body);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            padding: 12px 12px 28px;
+        }}
+        .print-toolbar {{
+            max-width: 21cm;
+            margin: 0 auto 14px;
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        }}
+        .print-toolbar span {{ font-size: 0.9rem; color: var(--text-body); font-weight: 500; }}
+        .print-btn {{
+            border: none;
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }}
+        .print-btn:hover {{ background: var(--accent-dark); }}
+        .a4-page {{
+            width: 21cm;
+            height: 29.7cm;
+            margin: 0 auto;
+            background: var(--bg-white);
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
+            padding: 0.95cm 1.15cm;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            position: relative;
+            overflow: hidden;
+            border-top: 6px solid var(--accent);
+        }}
+        .header {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }}
+        .logo-wrap {{ flex-shrink: 0; display: flex; align-items: center; }}
+        .logo-wrap img {{ height: 48px; width: auto; display: block; }}
+        .header-title {{ text-align: right; }}
+        .header-kicker {{
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-dark);
+            background: var(--accent-soft);
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 3px;
+        }}
+        .header-title h1 {{ font-size: 21px; font-weight: 800; color: var(--text-main); line-height: 1.15; letter-spacing: -0.02em; }}
+        .header-title p {{ font-size: 12px; font-weight: 600; color: var(--accent-dark); margin-top: 2px; }}
+        .about-box {{
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 10px;
+            padding: 10px 14px;
+        }}
+        .section-label {{
+            font-size: 9.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-dark);
+            margin-bottom: 3px;
+        }}
+        .about-box p {{ font-size: 11px; line-height: 1.5; color: var(--text-body); }}
+        .catalog-section {{ display: flex; flex-direction: column; gap: 7px; }}
+        .section-heading {{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }}
+        .section-heading h2 {{ font-size: 14.5px; font-weight: 800; color: var(--text-main); }}
+        .section-heading span {{ font-size: 10px; color: var(--text-muted); font-weight: 500; }}
+        .catalog-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }}
+        .card {{
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-white);
+            display: flex;
+            flex-direction: column;
+        }}
+        .card-visual {{
+            height: 108px;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-dark-2) 100%);
+            border-bottom: 2.5px solid var(--accent);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            overflow: hidden;
+        }}
+        .card-visual.has-photo {{ padding: 0; display: block; }}
+        .card-visual.has-photo img {{
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }}
+        .card-visual.has-photo::after {{
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.05) 55%);
+            pointer-events: none;
+        }}
+        .card-tag {{
+            position: absolute;
+            top: 9px;
+            left: 10px;
+            z-index: 2;
+            font-size: 8.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #ffffff;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1px solid rgba(249, 115, 22, 0.75);
+            padding: 3px 8px;
+            border-radius: 999px;
+        }}
+        .card-icon {{
+            position: relative;
+            z-index: 1;
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fb923c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+        }}
+        .card-body {{ padding: 10px 13px; }}
+        .card-body h3 {{ font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }}
+        .card-body p {{ font-size: 10.6px; line-height: 1.44; color: var(--text-body); }}
+        .process-section {{ display: flex; flex-direction: column; gap: 7px; }}
+        .process-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }}
+        .step-card {{
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 11px;
+        }}
+        .step-head {{ display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }}
+        .step-num {{
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }}
+        .step-card h3 {{ font-size: 11px; font-weight: 700; color: var(--text-main); line-height: 1.25; }}
+        .step-card p {{ font-size: 10px; line-height: 1.42; color: var(--text-body); }}
+        .footer-contact {{
+            margin-top: auto;
+            background: linear-gradient(145deg, var(--bg-dark), var(--bg-dark-2));
+            color: #f8fafc;
+            border-radius: 14px;
+            border-top: 3.5px solid var(--accent);
+            padding: 14px 16px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 18px;
+            align-items: center;
+        }}
+        .quote-note {{
+            font-size: 10.5px;
+            line-height: 1.48;
+            color: #e2e8f0;
+            margin-bottom: 9px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }}
+        .quote-note strong {{ color: #fdba74; }}
+        .contact-rows {{ display: flex; flex-direction: column; gap: 4px; }}
+        .contact-row {{ display: flex; align-items: center; gap: 8px; font-size: 10.8px; color: #f8fafc; }}
+        .contact-row strong {{ color: #fdba74; min-width: 116px; font-weight: 700; }}
+        .qr-box {{
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 9px 11px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }}
+        .qr-box svg {{ width: 96px; height: 96px; display: block; }}
+        .qr-caption {{ font-size: 9px; font-weight: 800; color: var(--text-main); letter-spacing: 0.02em; line-height: 1.2; }}
+        .qr-url {{ font-size: 8px; color: var(--accent-dark); font-weight: 700; }}
+        @media print {{
+            body {{ background: #ffffff; padding: 0; }}
+            .print-toolbar {{ display: none !important; }}
+            .a4-page {{
+                margin: 0;
+                box-shadow: none;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+            }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="print-toolbar">
+        <span><strong>A4 Broşür Önizlemesi</strong> — Tek sayfa dikey PDF çıktısı için sağdaki butonu kullanın.</span>
+        <button class="print-btn" onclick="window.print()">🖨️ Önizle ve PDF Olarak Yazdır / Kaydet</button>
+    </div>
+
+    <div class="a4-page">
+        <header class="header">
+            <div class="logo-wrap">{logo_html}</div>
+            <div class="header-title">
+                <span class="header-kicker">Dijital &amp; Baskı Kataloğu</span>
+                <h1>AS 43 Lazer Merkezi</h1>
+                <p>Lazer Kesim, Abkant Büküm ve Fason Üretim</p>
+            </div>
+        </header>
+
+        <section class="about-box" aria-label="Hakkımızda">
+            <div class="section-label">Hakkımızda</div>
+            <p>
+                Asansör üretimi ve sac işçiliğindeki köklü tecrübemizi, <strong>AS 43 Lazer Merkezi</strong> bünyesinde fason üretim gücüne dönüştürüyoruz. Lazer kesim, abkant büküm ve tamamlayıcı metal işlemlerle işletmelere hızlı, ölçülü ve güvenilir üretim desteği sunuyoruz.
+            </p>
+        </section>
+
+        <section class="catalog-section" aria-label="Ürün ve İş Alanları">
+            <div class="section-heading">
+                <h2>Ürün ve Fason İş Alanlarımız</h2>
+                <span>Çizime ve ihtiyaca uygun sac işleme çözümleri</span>
+            </div>
+            <div class="catalog-grid">
+                <article class="card">
+                    {v1}
+                    <div class="card-body">
+                        <h3>Asansör ve Endüstriyel Parçalar</h3>
+                        <p>Asansör aksamları, bağlantı elemanları ve sanayi kullanımına yönelik sac parçalar. Çizimlerinize uygun, temiz ve düzenli üretim desteği sağlıyoruz.</p>
+                    </div>
+                </article>
+                <article class="card">
+                    {v2}
+                    <div class="card-body">
+                        <h3>Pano, Kabin ve Kasa Üretimleri</h3>
+                        <p>Elektrik panoları, makine muhafazaları, kontrol kutuları ve özel sac kasalar. Montaja hazır, temiz bükümlü ve ölçülü gövde üretimleri gerçekleştiriyoruz.</p>
+                    </div>
+                </article>
+                <article class="card">
+                    {v3}
+                    <div class="card-body">
+                        <h3>Mimari, Dekoratif ve Özel Fason İşler</h3>
+                        <p>Dekoratif seperatörler, cephe ve iç mekan metal detayları ile talebe özel fason projeler. Projeye özel tasarım kesimleri ve tamamlayıcı işlemleri uyguluyoruz.</p>
+                    </div>
+                </article>
+                <article class="card">
+                    {v4}
+                    <div class="card-body">
+                        <h3>Lazer Kesim ve Abkant Büküm İşleri</h3>
+                        <p>İhtiyaca ve çizime göre sac kesim ile farklı form ve ölçülerde tekrarlanabilir büküm uygulamaları. Tekli parçalardan düzenli siparişlere kadar hizmet veriyoruz.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="process-section" aria-label="Çalışma İşleyişi">
+            <div class="section-heading">
+                <h2>Teklif ve Üretim Süreci</h2>
+                <span>Hızlı ve planlı 3 adımlı iş akışı</span>
+            </div>
+            <div class="process-grid">
+                <div class="step-card">
+                    <div class="step-head">
+                        <span class="step-num">1</span>
+                        <h3>Çizim, Ölçü veya Numune Paylaşımı</h3>
+                    </div>
+                    <p>Üretilmesini istediğiniz parçaya ait çizim, ölçü veya örnek görseli bizimle paylaşırsınız.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-head">
+                        <span class="step-num">2</span>
+                        <h3>Uygunluk ve Fiyat Netleşmesi</h3>
+                    </div>
+                    <p>Talebiniz üretim açısından incelenir; uygunluk, termin ve fiyat bilgisi kısa sürede netleştirilir.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-head">
+                        <span class="step-num">3</span>
+                        <h3>Üretime Alınma ve Teslim</h3>
+                    </div>
+                    <p>Onayınızın ardından iş planına alınarak ölçülü işçilikle hazırlanır ve teslim edilir.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer-contact">
+            <div>
+                <p class="quote-note">
+                    Çizim, ölçü veya adet bilgilerinizi paylaşarak hızlı fiyat teklifi alabilir; dijital kataloğumuza <strong>https://tinyurl.com/as43-katalog</strong> bağlantısı veya QR kod üzerinden ulaşabilirsiniz.
+                </p>
+                <div class="contact-rows">
+                    <div class="contact-row"><strong>Adres:</strong><span>Kütahya Ali Baba Sitesi No: 13</span></div>
+                    <div class="contact-row"><strong>Telefon / WhatsApp:</strong><span>0555 555 55 55</span></div>
+                    <div class="contact-row"><strong>E-posta:</strong><span>as43lazer@gmail.com</span></div>
+                    <div class="contact-row"><strong>Dijital Katalog:</strong><span>https://tinyurl.com/as43-katalog</span></div>
+                </div>
+            </div>
+            <div class="qr-box">
+                {qr_svg}
+                <div class="qr-caption">Dijital Katalog İçin Okutun</div>
+                <div class="qr-url">tinyurl.com/as43-katalog</div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>"""
+
+def render_lazer_katalog(fullscreen=False):
+    import streamlit.components.v1 as components
+    if fullscreen:
+        st.markdown("""
+            <style>
+            header[data-testid="stHeader"], [data-testid="stSidebar"] { display: none !important; }
+            .main .block-container { padding: 0 !important; max-width: 100% !important; }
+            </style>
+        """, unsafe_allow_html=True)
+        components.html(LAZER_KATALOG_HTML, height=1650, scrolling=True)
+    else:
+        components.html(LAZER_KATALOG_HTML, height=1500, scrolling=True)
+
+# --- 📖 MÜŞTERİ DİJİTAL KATALOG GÖRÜNÜMÜ (ŞİFRESİZ QR ERİŞİMİ) ---
+if st.query_params.get("katalog") == "lazer":
+    render_lazer_katalog(fullscreen=True)
+    st.stop()
+
 # --- 📱 MOBİL QR TARAMA SİMÜLATÖRÜ ---
 if "id" in st.query_params:
     scan_id = st.query_params["id"]
@@ -2266,6 +3639,8 @@ secilen_modul = st.sidebar.radio(
         "✍️ Akıllı Teklif Sihirbazı",
         "💼 Asansör Satış & Revizyon",
         "🛗 Kabin Üretim İş Emri",
+        "📖 Dijital Katalog (Lazer Merkezi)",
+        "📄 Broşür & PDF Katalog",
         "📋 Geçmiş Teklifler & Takip",
         "⚙️ Sistem Ayarları & Sac Fiyatları",
         "📦 Stok Yönetimi",
@@ -3412,3 +4787,43 @@ elif secilen_modul == "📊 Finans & Muhasebe Raporu":
         if not df_gelir.empty:
             st.dataframe(df_gelir, use_container_width=True)
             st.metric("Toplam Gelir", f"{df_gelir['Tutar_TL'].sum():,.2f} TL")
+
+# ========================================================
+# 6. MODÜL: DİJİTAL KATALOG (AS 43 LAZER MERKEZİ)
+# ========================================================
+elif secilen_modul == "📖 Dijital Katalog (Lazer Merkezi)":
+    st.markdown("<div class='main-title'>AS 43 Lazer Merkezi — Dijital Katalog</div>", unsafe_allow_html=True)
+    st.markdown("<div class='main-subtitle'>Müşteri Tanıtım ve QR Katalog Önizleme Ekranı</div>", unsafe_allow_html=True)
+    st.info("Müşterilerinizin giriş şifresi olmadan doğrudan açabileceği bağlantı sonuna `?katalog=lazer` ekleyerek paylaşabilirsiniz (örneğin yerel test için: `http://localhost:8501/?katalog=lazer`).")
+    st.download_button(
+        label="📥 Tek Dosya HTML Katalog İndir (index.html - 7/24 Yayın İçin)",
+        data=LAZER_KATALOG_HTML.encode("utf-8"),
+        file_name="index.html",
+        mime="text/html",
+        use_container_width=True
+    )
+    render_lazer_katalog(fullscreen=False)
+
+# ========================================================
+# 7. MODÜL: A4 BROŞÜR & PDF KATALOG OLUŞTURUCU
+# ========================================================
+elif secilen_modul == "📄 Broşür & PDF Katalog":
+    import streamlit.components.v1 as components
+    st.markdown("<div class='main-title'>AS 43 Lazer Merkezi — A4 Broşür & PDF Katalog</div>", unsafe_allow_html=True)
+    st.markdown("<div class='main-subtitle'>Tek Sayfa Dikey A4 Baskı ve WhatsApp PDF Paylaşım Ekranı</div>", unsafe_allow_html=True)
+
+    brosur_html = build_brosur_a4_html()
+
+    col_br1, col_br2 = st.columns([2, 1])
+    with col_br1:
+        st.info("Aşağıdaki önizlemenin üstündeki **'🖨️ Önizle ve PDF Olarak Yazdır / Kaydet'** butonuna tıklayın. Açılan pencerede **Hedef: PDF olarak kaydet**, **Kağıt: A4**, **Kenar Boşlukları: Yok** ve **Arka plan grafikleri: Açık** seçerek tek sayfa PDF alabilirsiniz.")
+    with col_br2:
+        st.download_button(
+            label="📥 Tek Dosya HTML İndir (brosur.html)",
+            data=brosur_html.encode("utf-8"),
+            file_name="AS43_Lazer_Merkezi_A4_Brosur.html",
+            mime="text/html",
+            use_container_width=True
+        )
+
+    components.html(brosur_html, height=1240, scrolling=True)
